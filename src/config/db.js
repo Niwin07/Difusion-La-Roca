@@ -77,13 +77,42 @@ CREATE TABLE IF NOT EXISTS notificaciones_enviadas (
 );
 `;
 
+// === PREDICADORES ===
+// Texto que puede aparecer en el nombre del archivo de Drive → nombre oficial.
+// La sync busca cada alias dentro del autor (en minúsculas, el más largo
+// primero), por eso van el nombre completo, el nombre de pila y la variante
+// sin tilde. Se insertan solo si no existen: no pisa cambios hechos a mano.
+const PREDICADORES = {
+  "Profeta Pablo Lay": ["pablo lay", "pablo"],
+  "Profeta Miqueas Lay": ["miqueas lay", "miqueas"],
+  "Pastora Sofía Lay": ["sofía lay", "sofia lay", "sofía", "sofia"],
+  "Pastora Candela Lay": ["candela lay", "candela"],
+  "Hermano Eduardo Cepeda": ["eduardo cepeda", "eduardo", "cepeda"],
+  "Pastora Cecilia Robledo": ["cecilia robledo", "cecilia", "robledo"],
+};
+
+async function cargarPredicadoresIniciales() {
+  const filas = Object.entries(PREDICADORES).flatMap(([oficial, alias]) =>
+    alias.map((a) => [a, oficial]),
+  );
+  const placeholders = filas.map((_, i) => `($${i * 2 + 1}, $${i * 2 + 2})`).join(", ");
+  await pool.query(
+    `INSERT INTO predicador_alias (alias_detectado, nombre_oficial) VALUES ${placeholders}
+     ON CONFLICT (alias_detectado) DO NOTHING`,
+    filas.flat(),
+  );
+}
+
 let esquemaListo = null;
 function asegurarEsquema() {
   if (!esquemaListo) {
-    esquemaListo = pool.query(ESQUEMA_SQL).catch((error) => {
-      esquemaListo = null; // se reintenta en la próxima consulta
-      throw error;
-    });
+    esquemaListo = pool
+      .query(ESQUEMA_SQL)
+      .then(cargarPredicadoresIniciales)
+      .catch((error) => {
+        esquemaListo = null; // se reintenta en la próxima consulta
+        throw error;
+      });
   }
   return esquemaListo;
 }
