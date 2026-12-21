@@ -9,6 +9,13 @@ const app = express();
 // No hace falta anunciar qué framework corre atrás.
 app.disable("x-powered-by");
 
+// En Vercel los pedidos llegan a través de su proxy: sin esto, req.ip es la
+// IP del proxy y el límite de pedidos (express-rate-limit) trataría a TODOS
+// los usuarios como si fueran uno solo.
+if (env.isVercel) {
+  app.set("trust proxy", 1);
+}
+
 // Antes: app.use(cors()) sin opciones refleja CUALQUIER origen. El
 // frontend en producción llama a la API con rutas relativas (mismo
 // origen — Vercel sirve front y API desde el mismo dominio), así que en

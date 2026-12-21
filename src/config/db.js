@@ -41,7 +41,11 @@ pool.on("error", (error) => {
 // Se crea solo la primera vez (idempotente), así no hace falta correr nada
 // a mano en Aiven. Incluye los índices que antes estaban en
 // migrations/001_add_indexes.sql (ahora UNIQUE sobre drive_id y endpoint).
+// El lock evita que dos instancias que arrancan a la vez choquen creando las
+// mismas tablas (el texto entero corre como una sola transacción).
 const ESQUEMA_SQL = `
+SELECT pg_advisory_xact_lock(727274);
+
 CREATE TABLE IF NOT EXISTS predicas (
   id          SERIAL PRIMARY KEY,
   titulo      TEXT NOT NULL,

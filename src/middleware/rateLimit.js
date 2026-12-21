@@ -12,6 +12,8 @@ const adminAuthLimiter = rateLimit({
   limit: 20,
   standardHeaders: true,
   legacyHeaders: false,
+  // Vercel manda también el header "Forwarded"; se usa X-Forwarded-For.
+  validate: { forwardedHeader: false },
   message: { error: "Demasiados intentos. Probá de nuevo en unos minutos." },
 });
 
@@ -24,6 +26,8 @@ const subscribeLimiter = rateLimit({
   limit: 60,
   standardHeaders: true,
   legacyHeaders: false,
+  // Vercel manda también el header "Forwarded"; se usa X-Forwarded-For.
+  validate: { forwardedHeader: false },
   message: { error: "Demasiadas solicitudes. Esperá un momento." },
 });
 
