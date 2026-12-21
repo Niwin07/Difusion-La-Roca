@@ -1,4 +1,4 @@
-const pool = require("../config/db");
+const db = require("../config/db");
 const { webPush, isConfigured } = require("../config/push");
 const { ApiError } = require("../middleware/errorHandler");
 
@@ -20,15 +20,13 @@ async function suscribir(suscripcion) {
     throw new ApiError(400, "Suscripción inválida");
   }
 
-  const [rows] = await pool.query("SELECT id FROM suscripciones_push WHERE endpoint = ?", [
-    suscripcion.endpoint,
-  ]);
+  const { rowCount } = await db.query(
+    `INSERT INTO suscripciones_push (endpoint, p256dh, auth) VALUES ($1, $2, $3)
+     ON CONFLICT (endpoint) DO NOTHING`,
+    [suscripcion.endpoint, suscripcion.keys.p256dh, suscripcion.keys.auth],
+  );
 
-  if (rows.length === 0) {
-    await pool.query(
-      "INSERT INTO suscripciones_push (endpoint, p256dh, auth) VALUES (?, ?, ?)",
-      [suscripcion.endpoint, suscripcion.keys.p256dh, suscripcion.keys.auth],
-    );
+  if (rowCount > 0) {
     console.log("🔔 Nuevo creyente suscrito a notificaciones");
   }
 }
@@ -41,7 +39,7 @@ async function suscribir(suscripcion) {
 async function enviarATodos(payload) {
   if (!isConfigured) return { enviados: 0, eliminados: 0 };
 
-  const [suscripciones] = await pool.query(
+  const { rows: suscripciones } = await db.query(
     "SELECT id, endpoint, p256dh, auth FROM suscripciones_push",
   );
   if (suscripciones.length === 0) return { enviados: 0, eliminados: 0 };
@@ -61,10 +59,7 @@ async function enviarATodos(payload) {
   );
 
   if (idsAEliminar.length > 0) {
-    await pool.query(
-      `DELETE FROM suscripciones_push WHERE id IN (${idsAEliminar.map(() => "?").join(",")})`,
-      idsAEliminar,
-    );
+    await db.query("DELETE FROM suscripciones_push WHERE id = ANY($1::int[])", [idsAEliminar]);
   }
 
   return { enviados: suscripciones.length - idsAEliminar.length, eliminados: idsAEliminar.length };
@@ -133,9 +128,9 @@ async function enviarNotificacionPersonalizada({ title, body, url }) {
 
   const resultado = await enviarATodos(payload);
 
-  await pool.query(
+  await db.query(
     `INSERT INTO notificaciones_enviadas (titulo, cuerpo, url, enviados, eliminados)
-     VALUES (?, ?, ?, ?, ?)`,
+     VALUES ($1, $2, $3, $4, $5)`,
     [tituloFinal, cuerpoFinal, urlFinal, resultado.enviados, resultado.eliminados],
   );
 
@@ -143,7 +138,7 @@ async function enviarNotificacionPersonalizada({ title, body, url }) {
 }
 
 async function obtenerHistorial() {
-  const [rows] = await pool.query(
+  const { rows } = await db.query(
     `SELECT id, titulo, cuerpo, url, enviados, eliminados, creado_en
      FROM notificaciones_enviadas ORDER BY creado_en DESC LIMIT 20`,
   );

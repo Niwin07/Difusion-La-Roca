@@ -1,18 +1,115 @@
-const mysql = require("mysql2/promise");
+const { Pool, types } = require("pg");
 const env = require("./env");
 
-// Pool único para todo el proceso. connectionLimit bajo a propósito:
-// estamos en un plan gratuito de MySQL (Aiven) con pocas conexiones
-// concurrentes disponibles.
-const pool = mysql.createPool({
-  uri: env.databaseUrl,
-  ssl: { rejectUnauthorized: false },
-  waitForConnections: true,
-  connectionLimit: 3,
-  queueLimit: 0,
-  enableKeepAlive: true,
-  keepAliveInitialDelay: 0,
-  idleTimeout: 60000,
+// Base de datos: PostgreSQL en Aiven (antes era MySQL; ese servicio se cayó).
+
+// Las columnas DATE vuelven como texto "YYYY-MM-DD", sin pasar por la zona
+// horaria del servidor (que puede correr el día).
+types.setTypeParser(1082, (valor) => valor);
+
+// Aiven pone ?sslmode=require en la URI; pg lo interpreta como verificación
+// estricta del certificado e ignora la opción `ssl` de abajo, así que se quita.
+function urlSinSslmode(url) {
+  if (!url) return url;
+  try {
+    const u = new URL(url);
+    u.searchParams.delete("sslmode");
+    return u.toString();
+  } catch {
+    return url;
+  }
+}
+
+// Pool único para todo el proceso. max bajo a propósito: plan gratuito de
+// Aiven con pocas conexiones concurrentes disponibles.
+const pool = new Pool({
+  connectionString: urlSinSslmode(env.databaseUrl),
+  // Si se carga el certificado CA de Aiven en DATABASE_CA_CERT se verifica.
+  ssl: process.env.DATABASE_CA_CERT
+    ? { ca: process.env.DATABASE_CA_CERT.replace(/\\n/g, "\n") }
+    : { rejectUnauthorized: false },
+  max: 3,
+  idleTimeoutMillis: 60000,
+  keepAlive: true,
 });
 
-module.exports = pool;
+pool.on("error", (error) => {
+  console.error("❌ Error en conexión ociosa de Postgres:", error.message);
+});
+
+// === ESQUEMA ===
+// Se crea solo la primera vez (idempotente), así no hace falta correr nada
+// a mano en Aiven. Incluye los índices que antes estaban en
+// migrations/001_add_indexes.sql (ahora UNIQUE sobre drive_id y endpoint).
+const ESQUEMA_SQL = `
+CREATE TABLE IF NOT EXISTS predicas (
+  id          SERIAL PRIMARY KEY,
+  titulo      TEXT NOT NULL,
+  predicador  TEXT,
+  fecha       DATE,
+  url_audio   TEXT,
+  drive_id    TEXT UNIQUE
+);
+CREATE INDEX IF NOT EXISTS idx_predicas_fecha ON predicas (fecha DESC);
+
+CREATE TABLE IF NOT EXISTS predicador_alias (
+  id              SERIAL PRIMARY KEY,
+  alias_detectado TEXT NOT NULL UNIQUE,
+  nombre_oficial  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS suscripciones_push (
+  id        SERIAL PRIMARY KEY,
+  endpoint  TEXT NOT NULL UNIQUE,
+  p256dh    TEXT NOT NULL,
+  auth      TEXT NOT NULL,
+  creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS notificaciones_enviadas (
+  id         SERIAL PRIMARY KEY,
+  titulo     TEXT NOT NULL,
+  cuerpo     TEXT NOT NULL,
+  url        TEXT,
+  enviados   INTEGER NOT NULL DEFAULT 0,
+  eliminados INTEGER NOT NULL DEFAULT 0,
+  creado_en  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+`;
+
+let esquemaListo = null;
+function asegurarEsquema() {
+  if (!esquemaListo) {
+    esquemaListo = pool.query(ESQUEMA_SQL).catch((error) => {
+      esquemaListo = null; // se reintenta en la próxima consulta
+      throw error;
+    });
+  }
+  return esquemaListo;
+}
+
+// Igual que pool.query de pg ({ rows, rowCount }), pero garantiza que las
+// tablas existan antes de la primera consulta.
+async function query(text, params) {
+  await asegurarEsquema();
+  return pool.query(text, params);
+}
+
+// Corre fn(client) dentro de una transacción; hace ROLLBACK si algo falla.
+async function withTransaction(fn) {
+  await asegurarEsquema();
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const resultado = await fn(client);
+    await client.query("COMMIT");
+    return resultado;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+module.exports = { query, withTransaction };

@@ -1,4 +1,4 @@
-const pool = require("../config/db");
+const db = require("../config/db");
 const { requireNonEmptyString, requireIsoDate } = require("../utils/validators");
 const syncState = require("./syncState");
 
@@ -15,8 +15,8 @@ async function listarPredicas() {
     return cachePredicas.data;
   }
 
-  const [rows] = await pool.query(
-    "SELECT id, titulo, predicador, fecha, url_audio FROM predicas ORDER BY fecha DESC",
+  const { rows } = await db.query(
+    "SELECT id, titulo, predicador, fecha, url_audio FROM predicas ORDER BY fecha DESC NULLS LAST",
   );
 
   cachePredicas = { data: rows, timestamp: ahora };
@@ -28,22 +28,24 @@ async function actualizarPredica(id, { titulo, predicador, fecha }) {
   const predicadorValido = requireNonEmptyString(predicador, "predicador", { max: 200 });
   const fechaValida = requireIsoDate(fecha, "fecha");
 
-  const [result] = await pool.query(
-    "UPDATE predicas SET titulo = ?, predicador = ?, fecha = ? WHERE id = ?",
+  const result = await db.query(
+    "UPDATE predicas SET titulo = $1, predicador = $2, fecha = $3 WHERE id = $4",
     [tituloValido, predicadorValido, fechaValida, id],
   );
 
   invalidarCache();
-  return result.affectedRows > 0;
+  return result.rowCount > 0;
 }
 
 async function obtenerStats() {
-  const [[{ total }]] = await pool.query("SELECT COUNT(*) as total FROM predicas");
-  const [porPredicador] = await pool.query(
-    "SELECT predicador, COUNT(*) as cantidad FROM predicas GROUP BY predicador ORDER BY cantidad DESC",
+  const {
+    rows: [{ total }],
+  } = await db.query("SELECT COUNT(*)::int AS total FROM predicas");
+  const { rows: porPredicador } = await db.query(
+    "SELECT predicador, COUNT(*)::int AS cantidad FROM predicas GROUP BY predicador ORDER BY cantidad DESC",
   );
-  const [porAnio] = await pool.query(
-    "SELECT YEAR(fecha) as anio, COUNT(*) as cantidad FROM predicas GROUP BY YEAR(fecha) ORDER BY anio DESC",
+  const { rows: porAnio } = await db.query(
+    "SELECT EXTRACT(YEAR FROM fecha)::int AS anio, COUNT(*)::int AS cantidad FROM predicas GROUP BY anio ORDER BY anio DESC NULLS LAST",
   );
 
   return {

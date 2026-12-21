@@ -1,4 +1,4 @@
-const pool = require("../config/db");
+const db = require("../config/db");
 const env = require("../config/env");
 const { getDrive } = require("../config/googleDrive");
 const { parsearNombreArchivo, procesarNombreConAlias, cap } = require("../utils/filenameParser");
@@ -12,7 +12,7 @@ async function cargarAlias() {
   if (mapaAlias.length > 0) return mapaAlias;
 
   try {
-    const [rows] = await pool.query(
+    const { rows } = await db.query(
       "SELECT alias_detectado, nombre_oficial FROM predicador_alias ORDER BY LENGTH(alias_detectado) DESC",
     );
     mapaAlias = rows;
@@ -95,11 +95,9 @@ async function sincronizarDrive() {
     }
 
     const driveIds = candidatos.map((c) => c.archivo.id);
-    const [existentesRows] = await pool.query(
-      `SELECT id, drive_id, titulo, predicador, fecha FROM predicas WHERE drive_id IN (${driveIds
-        .map(() => "?")
-        .join(",")})`,
-      driveIds,
+    const { rows: existentesRows } = await db.query(
+      "SELECT id, drive_id, titulo, predicador, fecha FROM predicas WHERE drive_id = ANY($1::text[])",
+      [driveIds],
     );
     const existentesPorDriveId = new Map(existentesRows.map((r) => [r.drive_id, r]));
 
@@ -161,32 +159,25 @@ async function sincronizarDrive() {
 async function escribirCambiosEnTransaccion(aInsertar, aActualizar) {
   if (aInsertar.length === 0 && aActualizar.length === 0) return;
 
-  const conn = await pool.getConnection();
-  try {
-    await conn.beginTransaction();
-
+  await db.withTransaction(async (client) => {
     if (aInsertar.length > 0) {
-      const placeholders = aInsertar.map(() => "(?, ?, ?, ?, ?)").join(", ");
-      await conn.query(
-        `INSERT INTO predicas (titulo, predicador, fecha, url_audio, drive_id) VALUES ${placeholders}`,
+      const placeholders = aInsertar
+        .map((_, i) => `($${i * 5 + 1}, $${i * 5 + 2}, $${i * 5 + 3}, $${i * 5 + 4}, $${i * 5 + 5})`)
+        .join(", ");
+      await client.query(
+        `INSERT INTO predicas (titulo, predicador, fecha, url_audio, drive_id) VALUES ${placeholders}
+         ON CONFLICT (drive_id) DO NOTHING`,
         aInsertar.flat(),
       );
     }
 
     for (const fila of aActualizar) {
-      await conn.query(
-        "UPDATE predicas SET titulo = ?, predicador = ?, fecha = ?, url_audio = ? WHERE id = ?",
+      await client.query(
+        "UPDATE predicas SET titulo = $1, predicador = $2, fecha = $3, url_audio = $4 WHERE id = $5",
         [fila.titulo, fila.predicador, fila.fecha, fila.url_audio, fila.id],
       );
     }
-
-    await conn.commit();
-  } catch (error) {
-    await conn.rollback();
-    throw error;
-  } finally {
-    conn.release();
-  }
+  });
 }
 
 // === REPARAR FECHAS MAL GUARDADAS ===
@@ -198,9 +189,9 @@ async function repararFechas() {
 
   let existentesPorDriveId = new Map();
   if (driveIds.length > 0) {
-    const [rows] = await pool.query(
-      `SELECT id, drive_id, fecha FROM predicas WHERE drive_id IN (${driveIds.map(() => "?").join(",")})`,
-      driveIds,
+    const { rows } = await db.query(
+      "SELECT id, drive_id, fecha FROM predicas WHERE drive_id = ANY($1::text[])",
+      [driveIds],
     );
     existentesPorDriveId = new Map(rows.map((r) => [r.drive_id, r]));
   }
@@ -228,19 +219,11 @@ async function repararFechas() {
   }
 
   if (aActualizar.length > 0) {
-    const conn = await pool.getConnection();
-    try {
-      await conn.beginTransaction();
+    await db.withTransaction(async (client) => {
       for (const fila of aActualizar) {
-        await conn.query("UPDATE predicas SET fecha = ? WHERE id = ?", [fila.fecha, fila.id]);
+        await client.query("UPDATE predicas SET fecha = $1 WHERE id = $2", [fila.fecha, fila.id]);
       }
-      await conn.commit();
-    } catch (error) {
-      await conn.rollback();
-      throw error;
-    } finally {
-      conn.release();
-    }
+    });
     predicasService.invalidarCache();
   }
 

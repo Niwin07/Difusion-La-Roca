@@ -26,5 +26,5 @@ Una Aplicación Web Progresiva (PWA) full-stack diseñada para la distribución,
 * `node-cron` para tareas programadas
 
 **Base de Datos & Almacenamiento:**
-* **MySQL** (Aiven) para la gestión de metadatos y suscripciones push.
+* **PostgreSQL** (Aiven) para la gestión de metadatos y suscripciones push. Las tablas e índices se crean solos la primera vez (`src/config/db.js`); solo hace falta `DATABASE_URL` con la Service URI de Aiven.
 * **Google Drive API** para el almacenamiento y consumo de archivos de audio.
