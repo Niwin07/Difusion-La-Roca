@@ -1,11 +1,17 @@
-import { useState } from "react";
-import { activarNotificaciones as suscribirPush } from "../api/push";
+import { useEffect, useState } from "react";
+import { activarNotificaciones as suscribirPush, resincronizarSuscripcion } from "../api/push";
 import { useToast } from "../context/ToastContext";
 
 export function usePushPermission() {
   const showToast = useToast();
   const [permiso, setPermiso] = useState(() => ("Notification" in window ? Notification.permission : "denied"));
   const [activando, setActivando] = useState(false);
+
+  // Al abrir la app, reanota en silencio a quien ya tenía las notificaciones
+  // activadas. Si falla no pasa nada: se reintenta la próxima vez.
+  useEffect(() => {
+    resincronizarSuscripcion().catch(() => {});
+  }, []);
 
   const activar = async () => {
     setActivando(true);

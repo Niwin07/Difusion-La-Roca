@@ -17,9 +17,11 @@ const adminAuthLimiter = rateLimit({
 
 // Suscripción a push: pública, sin contraseña — solo para frenar abuso/spam
 // de registros masivos, no es una defensa contra fuerza bruta.
+// Holgado a propósito: en la iglesia muchos comparten el mismo wifi (misma
+// IP) y la app reanota sola a cada uno al abrirse.
 const subscribeLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 10,
+  limit: 60,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "Demasiadas solicitudes. Esperá un momento." },

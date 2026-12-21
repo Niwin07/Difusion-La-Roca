@@ -32,6 +32,35 @@ export async function activarNotificaciones() {
   return { ok: true };
 }
 
+// Vuelve a registrar en el servidor la suscripción de quien YA dio permiso,
+// sin mostrar ningún cartel. Sirve para que nadie se quede sin avisos si la
+// base de datos pierde las suscripciones (como pasó al migrar de base) o si
+// el navegador renovó la suscripción por su cuenta. Corre como mucho una vez
+// por día por dispositivo.
+const CLAVE_ULTIMA_RESINCRONIZACION = "push_resync";
+const UN_DIA_MS = 24 * 60 * 60 * 1000;
+
+export async function resincronizarSuscripcion() {
+  if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+  if (Notification.permission !== "granted") return;
+
+  const ultima = Number(localStorage.getItem(CLAVE_ULTIMA_RESINCRONIZACION) || 0);
+  if (Date.now() - ultima < UN_DIA_MS) return;
+
+  const registration = await navigator.serviceWorker.ready;
+  let suscripcion = await registration.pushManager.getSubscription();
+  if (!suscripcion) {
+    // El permiso ya está dado, así que esto no le pregunta nada al usuario.
+    suscripcion = await registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    });
+  }
+
+  await request("/api/subscribe", { method: "POST", body: suscripcion.toJSON() });
+  localStorage.setItem(CLAVE_ULTIMA_RESINCRONIZACION, String(Date.now()));
+}
+
 export const notifyCustom = ({ title, body, url, password }) =>
   request("/api/notify-custom", { method: "POST", body: { title, body, url, password } });
 

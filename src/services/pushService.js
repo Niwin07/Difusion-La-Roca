@@ -20,13 +20,18 @@ async function suscribir(suscripcion) {
     throw new ApiError(400, "Suscripción inválida");
   }
 
-  const { rowCount } = await db.query(
+  // Si el endpoint ya estaba se actualizan sus claves (la app lo reenvía al
+  // abrirse para reanotar a quien ya tenía permiso).
+  const {
+    rows: [{ nueva }],
+  } = await db.query(
     `INSERT INTO suscripciones_push (endpoint, p256dh, auth) VALUES ($1, $2, $3)
-     ON CONFLICT (endpoint) DO NOTHING`,
+     ON CONFLICT (endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth
+     RETURNING (xmax = 0) AS nueva`,
     [suscripcion.endpoint, suscripcion.keys.p256dh, suscripcion.keys.auth],
   );
 
-  if (rowCount > 0) {
+  if (nueva) {
     console.log("🔔 Nuevo creyente suscrito a notificaciones");
   }
 }
