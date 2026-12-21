@@ -119,6 +119,8 @@ function parsearNombreArchivo(nombreArchivo) {
   return { titulo, autorTexto, fecha: fechaSQL, esTaller };
 }
 
+const OTROS_PREDICADORES = "Otros Predicadores";
+
 // Aplica los alias de predicador (ej. "pablo" → "Profeta Pablo Lay") cargados desde DB.
 function procesarNombreConAlias(nombreArchivo, listaAlias) {
   const { titulo, autorTexto, fecha, esTaller } = parsearNombreArchivo(nombreArchivo);
@@ -131,8 +133,10 @@ function procesarNombreConAlias(nombreArchivo, listaAlias) {
     }
   }
 
+  // Quien no está en la lista de predicadores (invitados, nombres que no se
+  // reconocen) se agrupa en una sola categoría.
   if (!predicadorOficial) {
-    predicadorOficial = autorTexto.split(" ").filter(Boolean).map(cap).join(" ") || "Ministerio La Roca";
+    predicadorOficial = OTROS_PREDICADORES;
   }
 
   return { titulo, predicador: predicadorOficial, fecha, esTaller };

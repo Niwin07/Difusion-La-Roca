@@ -79,6 +79,7 @@ CREATE TABLE IF NOT EXISTS notificaciones_enviadas (
 
 // === PREDICADORES ===
 // Texto que puede aparecer en el nombre del archivo de Drive → nombre oficial.
+// Quien no esté en esta lista se agrupa como "Otros Predicadores".
 // La sync busca cada alias dentro del autor (en minúsculas, el más largo
 // primero), por eso van el nombre completo, el nombre de pila y la variante
 // sin tilde. Se insertan solo si no existen: no pisa cambios hechos a mano.
@@ -87,6 +88,7 @@ const PREDICADORES = {
   "Profeta Miqueas Lay": ["miqueas lay", "miqueas"],
   "Pastora Sofía Lay": ["sofía lay", "sofia lay", "sofía", "sofia"],
   "Pastora Candela Lay": ["candela lay", "candela"],
+  "Pastora Karina Lay": ["karina lay", "karina"],
   "Hermano Eduardo Cepeda": ["eduardo cepeda", "eduardo", "cepeda"],
   "Pastora Cecilia Robledo": ["cecilia robledo", "cecilia", "robledo"],
 };
