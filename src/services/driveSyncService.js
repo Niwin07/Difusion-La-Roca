@@ -133,12 +133,14 @@ async function sincronizarDrive() {
       }
     }
 
-    await escribirCambiosEnTransaccion(aInsertar, aActualizar);
+    // Cuenta solo las filas que se insertaron de verdad: si dos syncs corren a
+    // la vez, la segunda no inserta nada y así no repite la notificación.
+    const insertadas = await escribirCambiosEnTransaccion(aInsertar, aActualizar);
 
     predicasService.invalidarCache();
     syncState.setUltimaActualizacion(new Date());
 
-    const nuevos = aInsertar.length;
+    const nuevos = insertadas;
     const actualizados = aActualizar.length;
     console.log(`✅ Sync OK - Nuevos: ${nuevos}, Actualizados: ${actualizados}`);
 
@@ -157,18 +159,20 @@ async function sincronizarDrive() {
 }
 
 async function escribirCambiosEnTransaccion(aInsertar, aActualizar) {
-  if (aInsertar.length === 0 && aActualizar.length === 0) return;
+  if (aInsertar.length === 0 && aActualizar.length === 0) return 0;
 
-  await db.withTransaction(async (client) => {
+  return db.withTransaction(async (client) => {
+    let insertadas = 0;
     if (aInsertar.length > 0) {
       const placeholders = aInsertar
         .map((_, i) => `($${i * 5 + 1}, $${i * 5 + 2}, $${i * 5 + 3}, $${i * 5 + 4}, $${i * 5 + 5})`)
         .join(", ");
-      await client.query(
+      const { rowCount } = await client.query(
         `INSERT INTO predicas (titulo, predicador, fecha, url_audio, drive_id) VALUES ${placeholders}
          ON CONFLICT (drive_id) DO NOTHING`,
         aInsertar.flat(),
       );
+      insertadas = rowCount;
     }
 
     for (const fila of aActualizar) {
@@ -177,6 +181,7 @@ async function escribirCambiosEnTransaccion(aInsertar, aActualizar) {
         [fila.titulo, fila.predicador, fila.fecha, fila.url_audio, fila.id],
       );
     }
+    return insertadas;
   });
 }
 
