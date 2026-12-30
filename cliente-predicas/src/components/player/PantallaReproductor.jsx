@@ -33,7 +33,7 @@ export function PantallaReproductor({ onVolver, ...reproductor }) {
   }, [onVolver]);
 
   return createPortal(
-    <div className={styles.pantalla} role="dialog" aria-modal="true" aria-labelledby="titulo-reproductor">
+    <div className={styles.pantalla} data-publico role="dialog" aria-modal="true" aria-labelledby="titulo-reproductor">
       <div className={styles.contenido}>
         <button type="button" ref={volverRef} className={styles.volver} onClick={onVolver}>
           <ChevronLeft size={26} strokeWidth={2.6} aria-hidden="true" />

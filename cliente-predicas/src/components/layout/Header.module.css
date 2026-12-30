@@ -24,8 +24,10 @@
   height: 40px;
   color: var(--copper-500);
 }
-:root[data-theme="dark"] .brandIcon {
-  color: #ffffff;
+@media (prefers-color-scheme: dark) {
+  .brandIcon {
+    color: #ffffff;
+  }
 }
 
 /* En celular el menú está abajo (BottomNav). */
@@ -50,11 +52,6 @@
 .navBtn[aria-current="page"] {
   background: var(--inverse-bg);
   color: var(--inverse-text);
-}
-
-.actions {
-  flex: none;
-  margin-left: auto;
 }
 
 /* Letra muy agrandada: el nombre y el botón de tema entran juntos. */

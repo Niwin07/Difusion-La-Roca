@@ -1,5 +1,4 @@
 import { Route, Switch } from "wouter";
-import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
 import { AudioPlayerProvider } from "./context/AudioPlayerContext";
 import { PredicasProvider } from "./context/PredicasContext";
@@ -48,13 +47,11 @@ function SitioPublico() {
 // público ni reproductor.
 export default function App() {
   return (
-    <ThemeProvider>
-      <ToastProvider>
-        <Switch>
-          <Route path="/admin" component={AdminPage} />
-          <Route component={SitioPublico} />
-        </Switch>
-      </ToastProvider>
-    </ThemeProvider>
+    <ToastProvider>
+      <Switch>
+        <Route path="/admin" component={AdminPage} />
+        <Route component={SitioPublico} />
+      </Switch>
+    </ToastProvider>
   );
 }

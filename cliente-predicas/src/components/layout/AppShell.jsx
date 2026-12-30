@@ -24,7 +24,7 @@ export function AppShell({ children }) {
   }, []);
 
   return (
-    <div className={styles.shell} ref={shellRef}>
+    <div className={styles.shell} ref={shellRef} data-publico>
       <div className={styles.pagina} inert={pantallaAbierta}>
         <Header />
         <main className={styles.main}>{children}</main>
