@@ -42,8 +42,7 @@ textarea {
 }
 
 /* Mantener apretado un botón no tiene que seleccionar su texto. */
-button,
-[data-publico] a {
+[data-publico] :is(button, a) {
   -webkit-user-select: none;
   user-select: none;
 }
@@ -78,7 +77,7 @@ ol {
 /* Con el dedo o el mouse no se muestra: el foco que mueve la app (por ejemplo
    a "Volver") dibujaba un recuadro que nadie pidió. Con teclado aparece
    siempre. El modo lo marca utils/modoEntrada.js. */
-:root[data-entrada="toque"] :focus-visible {
+:root[data-entrada="toque"] [data-publico] :focus-visible {
   outline: none !important;
 }
 

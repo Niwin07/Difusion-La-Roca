@@ -65,7 +65,7 @@ export function AudioPlayerProvider({ children }) {
     setPredicaActual({ origen: "predicas", ...predica });
   };
 
-  // Inicio y la barra chica. En celular suena y abre la pantalla completa; si
+  // Las filas, la prédica grande y la barra chica. En celular suena y abre la pantalla completa; si
   // esa prédica ya está sonando, la abre sin pausarla. En escritorio alterna.
   const escuchar = (predica) => {
     const audio = audioRef.current;
@@ -76,16 +76,6 @@ export function AudioPlayerProvider({ children }) {
     }
     if (!yaSuena) reproducir(predica);
     abrirPantalla();
-  };
-
-  // Tarjetas de Buscar y Congreso: si está sonando muestran el ícono de pausa,
-  // así que tocarlas pausa. Si no, igual que en Inicio.
-  const escucharOPausar = (predica) => {
-    if (reproduciendo && predicaActual?.id === predica.id) {
-      alternar();
-    } else {
-      escuchar(predica);
-    }
   };
 
   const cerrar = () => {
@@ -105,7 +95,6 @@ export function AudioPlayerProvider({ children }) {
         alternar,
         reproducir,
         escuchar,
-        escucharOPausar,
         cerrar,
         ofrecerUltima,
         pantallaAbierta,
