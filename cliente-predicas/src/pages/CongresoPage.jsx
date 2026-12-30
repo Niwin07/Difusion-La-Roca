@@ -88,7 +88,7 @@ export default function CongresoPage() {
               <div className={styles.tabDay}>{dia.label}</div>
               <div className={styles.tabName}>{dia.nombre}</div>
               {!cargando && (
-                <div className={styles.tabCount}>{count > 0 ? `${count} sesión${count !== 1 ? "es" : ""}` : "—"}</div>
+                <div className={styles.tabCount}>{count > 0 ? `${count} ${count === 1 ? "sesión" : "sesiones"}` : "—"}</div>
               )}
             </button>
           );

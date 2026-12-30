@@ -56,6 +56,17 @@ CREATE TABLE IF NOT EXISTS predicas (
 );
 CREATE INDEX IF NOT EXISTS idx_predicas_fecha ON predicas (fecha DESC);
 
+-- Corregida a mano desde el panel: la sync no la pisa. El ALTER bloquea la
+-- tabla aunque la columna ya exista, por eso corre solo si falta.
+DO $$ BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_attribute
+    WHERE attrelid = 'predicas'::regclass AND attname = 'editada' AND NOT attisdropped
+  ) THEN
+    ALTER TABLE predicas ADD COLUMN IF NOT EXISTS editada BOOLEAN NOT NULL DEFAULT false;
+  END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS predicador_alias (
   id              SERIAL PRIMARY KEY,
   alias_detectado TEXT NOT NULL UNIQUE,
@@ -130,6 +141,30 @@ async function query(text, params) {
   return pool.query(text, params);
 }
 
+// Conexión cortada (típico en Vercel: la instancia se congela y al volver el
+// socket ya no existe). No incluye errores de SQL ni la base caída.
+const CODIGOS_CORTE = new Set([
+  "ECONNRESET", "EPIPE", "ETIMEDOUT", "57P01", "57P02", "08000", "08003", "08006",
+]);
+
+function esConexionCortada(error) {
+  return CODIGOS_CORTE.has(error.code) || /^Connection terminated|not queryable/.test(error.message);
+}
+
+// Para SELECT: si se corta la conexión, reintenta una sola vez. Las
+// escrituras van por query()/withTransaction(), que nunca reintentan: el
+// corte pudo llegar después de que la base ya las aplicó.
+async function leer(text, params) {
+  await asegurarEsquema();
+  try {
+    return await pool.query(text, params);
+  } catch (error) {
+    if (!esConexionCortada(error)) throw error;
+    console.warn("⚠️ Conexión a la base cortada, reintentando la lectura:", error.message);
+    return pool.query(text, params);
+  }
+}
+
 // Corre fn(client) dentro de una transacción; hace ROLLBACK si algo falla.
 async function withTransaction(fn) {
   await asegurarEsquema();
@@ -147,4 +182,4 @@ async function withTransaction(fn) {
   }
 }
 
-module.exports = { query, withTransaction };
+module.exports = { query, leer, withTransaction };

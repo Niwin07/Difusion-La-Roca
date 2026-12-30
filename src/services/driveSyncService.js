@@ -8,20 +8,20 @@ const syncState = require("./syncState");
 
 let mapaAlias = [];
 
+// Si falla o viene vacía tira error, y la sync se corta sin escribir nada: sin
+// los alias, todas las prédicas pasarían a "Otros Predicadores".
 async function cargarAlias() {
   if (mapaAlias.length > 0) return mapaAlias;
 
-  try {
-    const { rows } = await db.query(
-      "SELECT alias_detectado, nombre_oficial FROM predicador_alias ORDER BY LENGTH(alias_detectado) DESC",
-    );
-    mapaAlias = rows;
-    console.log(`📋 Alias cargados: ${rows.length}`);
-    return rows;
-  } catch (error) {
-    console.error("⚠️ Error alias:", error.message);
-    return [];
+  const { rows } = await db.leer(
+    "SELECT alias_detectado, nombre_oficial FROM predicador_alias ORDER BY LENGTH(alias_detectado) DESC",
+  );
+  if (rows.length === 0) {
+    throw new Error("La lista de alias de predicadores está vacía");
   }
+  mapaAlias = rows;
+  console.log(`📋 Alias cargados: ${rows.length}`);
+  return rows;
 }
 
 function archivoEsPredicaCandidata(nombreArchivo) {
@@ -95,8 +95,8 @@ async function sincronizarDrive() {
     }
 
     const driveIds = candidatos.map((c) => c.archivo.id);
-    const { rows: existentesRows } = await db.query(
-      "SELECT id, drive_id, titulo, predicador, fecha FROM predicas WHERE drive_id = ANY($1::text[])",
+    const { rows: existentesRows } = await db.leer(
+      "SELECT id, drive_id, titulo, predicador, fecha, editada FROM predicas WHERE drive_id = ANY($1::text[])",
       [driveIds],
     );
     const existentesPorDriveId = new Map(existentesRows.map((r) => [r.drive_id, r]));
@@ -111,6 +111,8 @@ async function sincronizarDrive() {
         aInsertar.push([datos.titulo, datos.predicador, fechaFinal, archivo.webViewLink, archivo.id]);
         continue;
       }
+
+      if (existente.editada) continue; // corregida a mano desde el panel
 
       const fechaExistente = normalizarFecha(existente.fecha);
       const fechaCorregida = datos.fecha || fechaExistente || fechaFinal;
@@ -133,23 +135,24 @@ async function sincronizarDrive() {
       }
     }
 
-    // Cuenta solo las filas que se insertaron de verdad: si dos syncs corren a
-    // la vez, la segunda no inserta nada y así no repite la notificación.
-    const insertadas = await escribirCambiosEnTransaccion(aInsertar, aActualizar);
+    // Cuenta solo las filas que cambiaron de verdad: si dos syncs corren a la
+    // vez, la segunda no inserta nada y así no repite la notificación.
+    const { insertadas: nuevos, actualizadas: actualizados } = await escribirCambiosEnTransaccion(aInsertar, aActualizar);
 
     predicasService.invalidarCache();
     syncState.setUltimaActualizacion(new Date());
 
-    const nuevos = insertadas;
-    const actualizados = aActualizar.length;
     console.log(`✅ Sync OK - Nuevos: ${nuevos}, Actualizados: ${actualizados}`);
 
     if (nuevos > 0) {
-      // No bloquea la respuesta del sync por un fallo de push — es una
-      // notificación best-effort, no el resultado principal de la operación.
-      pushService.notificarNuevaPredica(nuevos).catch((err) => {
+      // Se espera antes de responder: en Vercel la función puede congelarse
+      // apenas sale la respuesta y el envío quedaría a medias. Si falla, la
+      // sync igual es exitosa.
+      try {
+        await pushService.notificarNuevaPredica(nuevos);
+      } catch (err) {
         console.error("❌ Error notificando nuevas prédicas:", err.message);
-      });
+      }
     }
 
     return { nuevos, actualizados };
@@ -159,10 +162,11 @@ async function sincronizarDrive() {
 }
 
 async function escribirCambiosEnTransaccion(aInsertar, aActualizar) {
-  if (aInsertar.length === 0 && aActualizar.length === 0) return 0;
+  if (aInsertar.length === 0 && aActualizar.length === 0) return { insertadas: 0, actualizadas: 0 };
 
   return db.withTransaction(async (client) => {
     let insertadas = 0;
+    let actualizadas = 0;
     if (aInsertar.length > 0) {
       const placeholders = aInsertar
         .map((_, i) => `($${i * 5 + 1}, $${i * 5 + 2}, $${i * 5 + 3}, $${i * 5 + 4}, $${i * 5 + 5})`)
@@ -175,13 +179,15 @@ async function escribirCambiosEnTransaccion(aInsertar, aActualizar) {
       insertadas = rowCount;
     }
 
+    // "editada = false" otra vez acá: la pudieron editar después del SELECT.
     for (const fila of aActualizar) {
-      await client.query(
-        "UPDATE predicas SET titulo = $1, predicador = $2, fecha = $3, url_audio = $4 WHERE id = $5",
+      const { rowCount } = await client.query(
+        "UPDATE predicas SET titulo = $1, predicador = $2, fecha = $3, url_audio = $4 WHERE id = $5 AND editada = false",
         [fila.titulo, fila.predicador, fila.fecha, fila.url_audio, fila.id],
       );
+      actualizadas += rowCount;
     }
-    return insertadas;
+    return { insertadas, actualizadas };
   });
 }
 
@@ -194,8 +200,8 @@ async function repararFechas() {
 
   let existentesPorDriveId = new Map();
   if (driveIds.length > 0) {
-    const { rows } = await db.query(
-      "SELECT id, drive_id, fecha FROM predicas WHERE drive_id = ANY($1::text[])",
+    const { rows } = await db.leer(
+      "SELECT id, drive_id, fecha, editada FROM predicas WHERE drive_id = ANY($1::text[])",
       [driveIds],
     );
     existentesPorDriveId = new Map(rows.map((r) => [r.drive_id, r]));
@@ -215,7 +221,7 @@ async function repararFechas() {
     }
 
     const existente = existentesPorDriveId.get(archivo.id);
-    if (!existente) continue;
+    if (!existente || existente.editada) continue;
 
     const fechaActual = normalizarFecha(existente.fecha);
     if (fechaActual !== fechaReparada) {
@@ -223,16 +229,23 @@ async function repararFechas() {
     }
   }
 
+  let reparados = 0;
   if (aActualizar.length > 0) {
-    await db.withTransaction(async (client) => {
+    reparados = await db.withTransaction(async (client) => {
+      let filas = 0;
       for (const fila of aActualizar) {
-        await client.query("UPDATE predicas SET fecha = $1 WHERE id = $2", [fila.fecha, fila.id]);
+        const { rowCount } = await client.query(
+          "UPDATE predicas SET fecha = $1 WHERE id = $2 AND editada = false",
+          [fila.fecha, fila.id],
+        );
+        filas += rowCount;
       }
+      return filas;
     });
     predicasService.invalidarCache();
   }
 
-  return { reparados: aActualizar.length, sinFecha, total: archivos.length };
+  return { reparados, sinFecha, total: archivos.length };
 }
 
 // === CONGRESO: leer subcarpetas (jueves/viernes/sábado) ===
@@ -288,4 +301,4 @@ async function listarCongreso() {
   return resultado;
 }
 
-module.exports = { sincronizarDrive, repararFechas, listarCongreso, cargarAlias };
+module.exports = { sincronizarDrive, repararFechas, listarCongreso };

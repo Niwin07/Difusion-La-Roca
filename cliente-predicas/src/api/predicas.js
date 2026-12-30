@@ -1,6 +1,6 @@
-import { request } from "./client";
+import { request, requestLista } from "./client";
 
-export const getPredicas = () => request("/api/predicas");
+export const getPredicas = () => requestLista("/api/predicas");
 
 export const updatePredica = (id, { titulo, predicador, fecha, password }) =>
   request(`/api/predicas/${id}`, {

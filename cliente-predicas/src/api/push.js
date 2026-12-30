@@ -1,4 +1,4 @@
-import { request } from "./client";
+import { request, requestLista } from "./client";
 
 const VAPID_PUBLIC_KEY =
   "BEj0bljV1CUaqUOPLuCFnOzDPS55OF0kEMm0sBuMKv-B2wMPMzFD1jlVxY_XkhcyL6ObNTDFSuy5fgaAEjUZto0";
@@ -65,7 +65,7 @@ export const notifyCustom = ({ title, body, url, password }) =>
   request("/api/notify-custom", { method: "POST", body: { title, body, url, password } });
 
 export const getNotifyHistory = (password) =>
-  request("/api/notify-history", { method: "POST", body: { password } });
+  requestLista("/api/notify-history", { method: "POST", body: { password } });
 
 export const sendTestPush = (password) =>
   request("/api/test-push", { method: "POST", body: { password } });

@@ -7,7 +7,8 @@ import { useNotify, NOTIFY_TITLE_MAX, NOTIFY_BODY_MAX } from "../../hooks/useNot
 import styles from "./NotifyModal.module.css";
 
 export function NotifyModal({ password, onClose }) {
-  const { form, setForm, enviando, enviar, historial, cargandoHistorial, cargarHistorial } = useNotify(password);
+  const { form, setForm, enviando, enviar, historial, cargandoHistorial, errorHistorial, cargarHistorial } =
+    useNotify(password);
 
   useEffect(() => {
     cargarHistorial();
@@ -72,7 +73,13 @@ export function NotifyModal({ password, onClose }) {
           Últimas enviadas {cargandoHistorial && <Loader2 size={11} className="spinning" />}
         </div>
 
-        {historial.length === 0 && !cargandoHistorial && (
+        {errorHistorial && (
+          <p className={styles.emptyHistory} role="alert">
+            No se pudo cargar el historial
+          </p>
+        )}
+
+        {historial.length === 0 && !cargandoHistorial && !errorHistorial && (
           <p className={styles.emptyHistory}>Todavía no enviaste ninguna</p>
         )}
 

@@ -9,7 +9,7 @@ router.get(
   "/ping",
   asyncHandler(async (req, res) => {
     try {
-      await db.query("SELECT 1");
+      await db.leer("SELECT 1");
     } catch (error) {
       // Acá sí devolvemos el detalle: /ping es justamente para diagnosticar
       // si la DB responde, así que el mensaje de error es información útil,

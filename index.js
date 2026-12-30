@@ -8,10 +8,6 @@ const app = require("./src/app");
 const driveSyncService = require("./src/services/driveSyncService");
 const { iniciarCronJobs } = require("./src/cron/scheduler");
 
-// Precarga el cache de alias de predicadores — corre siempre, local o
-// Vercel (no rechaza nunca, ver driveSyncService.cargarAlias).
-driveSyncService.cargarAlias();
-
 // En Vercel no hay proceso vivo entre requests: ni app.listen() tiene
 // sentido ahí (cada invocación es su propia función) ni los cron.schedule
 // sobrevivirían. En ese entorno, sync y recordatorio los dispara un cron

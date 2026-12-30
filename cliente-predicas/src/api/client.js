@@ -28,4 +28,12 @@ async function request(path, { method = "GET", body, signal } = {}) {
   return data;
 }
 
-export { request, ApiError, BASE_URL };
+// Para las listas: un 200 que no es JSON (la página de login de un wifi, por
+// ejemplo) es un error, no una lista vacía.
+async function requestLista(path, options) {
+  const data = await request(path, options);
+  if (data === null) throw new Error("La respuesta del servidor no es una lista");
+  return data;
+}
+
+export { request, requestLista, ApiError, BASE_URL };
