@@ -4,6 +4,7 @@ import { getDriveId, urlDescarga } from "../../api/predicas";
 import { useAudioPlayer } from "../../context/AudioPlayerContext";
 import { useEsEscritorio } from "../../hooks/useEsEscritorio";
 import { useFavorites } from "../../hooks/useFavorites";
+import { usePresencia } from "../../hooks/usePresencia";
 import { useShare } from "../../hooks/useShare";
 import { enlaceDe } from "../../utils/enlace";
 import { textoPredica, tituloCompleto } from "../../utils/textoPredica";
@@ -12,6 +13,9 @@ import { BarraChica } from "./BarraChica";
 import { BarraEscritorio } from "./BarraEscritorio";
 import { BotonPrincipal } from "./BotonPrincipal";
 import { PantallaReproductor } from "./PantallaReproductor";
+
+// Lo que tarda en bajar la pantalla completa (--mov en tokens.css).
+const BAJADA_MS = 280;
 
 // Guarda por dónde va la prédica, leyendo la posición real del <audio>. Al
 // llegar al final el navegador avisa primero "pause" y después "ended": por
@@ -45,6 +49,7 @@ export function AudioPlayer({ predica, datos, onClose }) {
     cerrarPantalla,
   } = useAudioPlayer();
   const escritorio = useEsEscritorio();
+  const pantallaVisible = usePresencia(pantallaAbierta, BAJADA_MS);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
@@ -178,7 +183,7 @@ export function AudioPlayer({ predica, datos, onClose }) {
         onEnded={onEnded}
         onError={onError}
       />
-      {pantallaAbierta && <PantallaReproductor {...reproductor} onVolver={cerrarPantalla} />}
+      {pantallaVisible && <PantallaReproductor {...reproductor} abierta={pantallaAbierta} onVolver={cerrarPantalla} />}
       {escritorio ? (
         <BarraEscritorio {...reproductor} volumen={volume} onVolumen={setVolume} onCerrar={onClose} />
       ) : (

@@ -16,6 +16,15 @@
   width: 100%;
 }
 
+.seccion {
+  animation: aparecer var(--mov-corto) linear;
+}
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
 .footer {
   text-align: center;
   padding: var(--space-6) var(--space-5);

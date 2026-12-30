@@ -1,3 +1,12 @@
+.entrada {
+  animation: entrar var(--mov) var(--curva);
+}
+@keyframes entrar {
+  from {
+    transform: translateY(100%);
+  }
+}
+
 .chica,
 .escritorio {
   background: var(--player-bg);

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft } from "lucide-react";
 import { textoPredica } from "../../utils/textoPredica";
@@ -10,30 +10,55 @@ import styles from "./PantallaReproductor.module.css";
 
 // Pantalla completa del celular. Es solo la vista: el <audio> vive en
 // AudioPlayer y sigue igual al abrirla y cerrarla.
-export function PantallaReproductor({ onVolver, ...reproductor }) {
-  const { datos, error, alternar, saltar } = reproductor;
+//
+// Sigue dibujada un momento después de cerrarse, mientras baja. En ese rato ya
+// no existe para el dedo ni para el foco (inert): un toque va directo a lo que
+// quedó atrás.
+export function PantallaReproductor({ abierta, onVolver, ...reproductor }) {
+  const { datos, error, reproduciendo, alternar, saltar } = reproductor;
   const { titulo, fecha } = textoPredica(datos, { larga: true });
+  const pantallaRef = useRef(null);
   const volverRef = useRef(null);
 
+  // Primero se dibuja abajo y después se marca abierta, para que suba. Si se
+  // cierra o se reabre a mitad de camino, sigue desde donde está.
+  useLayoutEffect(() => {
+    pantallaRef.current.getBoundingClientRect();
+    pantallaRef.current.toggleAttribute("data-abierta", abierta);
+  }, [abierta]);
+
   useEffect(() => {
+    if (!abierta) return;
     const anterior = document.activeElement;
-    volverRef.current?.focus();
+    volverRef.current?.focus({ preventScroll: true });
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = "";
-      // Cuando se desmonta, lo de atrás todavía puede estar inerte.
-      requestAnimationFrame(() => anterior?.focus?.({ preventScroll: true }));
+      // Al cerrarse, lo de atrás todavía puede estar inerte. Si mientras tanto
+      // se tocó otra cosa, el foco queda ahí.
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) anterior?.focus?.({ preventScroll: true });
+      });
     };
-  }, []);
+  }, [abierta]);
 
   useEffect(() => {
+    if (!abierta) return;
     const alPresionar = (e) => e.key === "Escape" && onVolver();
     window.addEventListener("keydown", alPresionar);
     return () => window.removeEventListener("keydown", alPresionar);
-  }, [onVolver]);
+  }, [abierta, onVolver]);
 
   return createPortal(
-    <div className={styles.pantalla} data-publico role="dialog" aria-modal="true" aria-labelledby="titulo-reproductor">
+    <div
+      ref={pantallaRef}
+      className={styles.pantalla}
+      data-publico
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-reproductor"
+      inert={!abierta}
+    >
       <div className={styles.contenido}>
         <button type="button" ref={volverRef} className={styles.volver} onClick={onVolver}>
           <ChevronLeft size={26} strokeWidth={2.6} aria-hidden="true" />
@@ -42,7 +67,7 @@ export function PantallaReproductor({ onVolver, ...reproductor }) {
 
         <div className={styles.arte} aria-hidden="true">
           <div className={styles.arco}>
-            <EagleMark className={styles.aguila} />
+            <EagleMark className={styles.aguila} data-flota={reproduciendo || undefined} />
           </div>
         </div>
 

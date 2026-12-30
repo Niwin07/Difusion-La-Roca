@@ -1,28 +1,15 @@
-import { useEffect, useRef } from "react";
-import { useLocation } from "wouter";
+import { useEffect } from "react";
+import { esPasoDelReproductor } from "./usePantallaReproductor";
 
-// Al entrar a otra sección se arranca desde arriba ("Ver todas" está al final
-// del Inicio). Al ir atrás, el navegador devuelve a donde se estaba.
+// Al ir a otra sección, o tocar de nuevo la actual, se arranca desde arriba. Al
+// ir atrás el navegador devuelve a donde se estaba, y abrir el reproductor no
+// mueve la página.
 export function useVolverArriba() {
-  const [location] = useLocation();
-  const anterior = useRef(location);
-  const vieneDeAtras = useRef(false);
-
   useEffect(() => {
-    // En captura, para enterarse antes de que el router cambie de pantalla.
-    // Cerrar la pantalla completa también es un "atrás", pero sin cambio de
-    // sección.
-    const alVolver = () => {
-      vieneDeAtras.current = window.location.pathname !== anterior.current;
+    const alAvanzar = () => {
+      if (!esPasoDelReproductor()) window.scrollTo(0, 0);
     };
-    window.addEventListener("popstate", alVolver, { capture: true });
-    return () => window.removeEventListener("popstate", alVolver, { capture: true });
+    window.addEventListener("pushState", alAvanzar);
+    return () => window.removeEventListener("pushState", alAvanzar);
   }, []);
-
-  useEffect(() => {
-    if (anterior.current === location) return;
-    anterior.current = location;
-    if (!vieneDeAtras.current) window.scrollTo(0, 0);
-    vieneDeAtras.current = false;
-  }, [location]);
 }

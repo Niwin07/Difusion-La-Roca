@@ -8,6 +8,7 @@ import { leerUltima } from "../../utils/ultimaPredica";
 import { AudioPlayer } from "./AudioPlayer";
 import { BarraChica } from "./BarraChica";
 import { BotonPrincipal } from "./BotonPrincipal";
+import styles from "./Barra.module.css";
 
 // "26 de diciembre, minuto 47"
 function dondeQuedo(predica, segundos) {
@@ -31,22 +32,24 @@ export function AudioPlayerHost() {
     return enLista ? { ...predica, ...enLista } : predica;
   };
 
-  if (predicaActual) {
-    return (
-      <AudioPlayer key={predicaActual.id} predica={predicaActual} datos={alDia(predicaActual)} onClose={cerrar} />
-    );
-  }
+  const ofrecida = !predicaActual && ultima && ofrecerUltima && !viendoCompartida && alDia(ultima.predica);
+  if (!predicaActual && !ofrecida) return null;
 
-  if (!ultima || !ofrecerUltima || viendoCompartida) return null;
-
-  const predica = alDia(ultima.predica);
+  // El envoltorio entra desde abajo cuando aparece la barra, y se queda aunque
+  // cambie lo que suena.
   return (
-    <BarraChica
-      titulo="Seguí donde dejaste"
-      detalle={dondeQuedo(predica, ultima.segundos)}
-      onAbrir={() => escuchar(predica)}
-      onCerrar={cerrar}
-      boton={<BotonPrincipal onClick={() => reproducir(predica)} />}
-    />
+    <div className={styles.entrada}>
+      {predicaActual ? (
+        <AudioPlayer key={predicaActual.id} predica={predicaActual} datos={alDia(predicaActual)} onClose={cerrar} />
+      ) : (
+        <BarraChica
+          titulo="Seguí donde dejaste"
+          detalle={dondeQuedo(ofrecida, ultima.segundos)}
+          onAbrir={() => escuchar(ofrecida)}
+          onCerrar={cerrar}
+          boton={<BotonPrincipal onClick={() => reproducir(ofrecida)} />}
+        />
+      )}
+    </div>
   );
 }

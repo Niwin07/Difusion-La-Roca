@@ -25,6 +25,14 @@
 .accion svg {
   flex: none;
 }
+.late {
+  animation: latir var(--mov) ease-out;
+}
+@keyframes latir {
+  45% {
+    transform: scale(1.4);
+  }
+}
 .accion:hover {
   text-decoration: underline;
   text-underline-offset: 4px;

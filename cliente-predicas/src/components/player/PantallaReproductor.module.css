@@ -7,17 +7,21 @@
   overscroll-behavior: contain;
   background: var(--brand);
   color: var(--on-brand);
-  animation: subir var(--duration-slow) var(--ease-out);
+  /* Cerrada: a la altura de la barra chica y transparente. Baja y recién al
+     final se desvanece. */
+  transform: translateY(calc(100% - var(--alto-abajo, 0px)));
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: transform var(--mov) var(--curva), opacity 120ms linear 160ms;
 }
-
-@keyframes subir {
-  from {
-    transform: translateY(24px);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
+.pantalla[data-abierta] {
+  transform: none;
+  opacity: 1;
+  transition: transform var(--mov) var(--curva), opacity 90ms linear;
+}
+@media (min-width: 1024px) {
+  .pantalla {
+    display: none;
   }
 }
 
@@ -70,6 +74,27 @@
   max-width: 70%;
   height: auto;
   max-height: 100%;
+  animation: flotar 2.6s ease-in-out infinite alternate paused;
+}
+.aguila[data-flota] {
+  animation-play-state: running;
+}
+@keyframes flotar {
+  from {
+    transform: translateY(5px);
+  }
+  to {
+    transform: translateY(-9px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pantalla,
+  .pantalla[data-abierta] {
+    transition: none;
+  }
+  .aguila {
+    animation: none;
+  }
 }
 
 .textos {
