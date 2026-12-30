@@ -1,9 +1,35 @@
+/* Por encima de la barra del reproductor, que entra desde atrás del menú. */
 .nav {
+  position: relative;
+  z-index: 1;
+  padding: 6px calc(4px + env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px))
+    calc(4px + env(safe-area-inset-left, 0px));
+  background: var(--bg);
+}
+
+.items {
+  position: relative;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  padding: 6px calc(8px + env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px))
-    calc(8px + env(safe-area-inset-left, 0px));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Marca la sección actual y se desliza al cambiar. */
+.indicador {
+  position: absolute;
+  left: 0;
+  top: -6px;
+  width: 25%;
+  height: 4px;
+  transition: transform var(--mov) var(--curva);
+}
+.indicador::before {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 100%;
+  margin: 0 auto;
+  border-radius: 0 0 4px 4px;
+  background: var(--accent);
 }
 
 .item {
@@ -28,10 +54,16 @@
   font-weight: 700;
 }
 
-/* Letra muy agrandada: "Congreso" crece hasta donde entra entero. */
+/* Letra muy agrandada: dos filas de dos, con el nombre entero. */
 @media (max-width: 19rem) {
+  .items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .item {
-    font-size: 7vw;
+    font-size: min(var(--letra-min), 9vw);
+  }
+  .indicador {
+    display: none;
   }
 }
 

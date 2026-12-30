@@ -8,6 +8,7 @@ import { Contenedor } from "./components/layout/Contenedor";
 import HomePage from "./pages/HomePage";
 import BuscarPage from "./pages/BuscarPage";
 import CongresoPage from "./pages/CongresoPage";
+import GuardadasPage from "./pages/GuardadasPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import AdminPage from "./pages/AdminPage";
 
@@ -30,6 +31,11 @@ function SitioPublico() {
               </Route>
               <Route path="/congreso">
                 <CongresoPage />
+              </Route>
+              <Route path="/guardadas">
+                <Contenedor>
+                  <GuardadasPage />
+                </Contenedor>
               </Route>
               <Route>
                 <Contenedor>

@@ -20,6 +20,16 @@ function leer(clave) {
   return listas.get(clave);
 }
 
+function escribir(clave, nuevos) {
+  listas.set(clave, nuevos);
+  try {
+    localStorage.setItem(clave, JSON.stringify(nuevos));
+  } catch {
+    // localStorage lleno o bloqueado (modo privado) — seguimos en memoria.
+  }
+  oyentes.forEach((avisar) => avisar());
+}
+
 function suscribir(avisar) {
   oyentes.add(avisar);
   return () => oyentes.delete(avisar);
@@ -30,15 +40,14 @@ export function useFavorites(clave) {
 
   const toggle = (id) => {
     const previos = leer(clave);
-    const nuevos = previos.includes(id) ? previos.filter((f) => f !== id) : [...previos, id];
-    listas.set(clave, nuevos);
-    try {
-      localStorage.setItem(clave, JSON.stringify(nuevos));
-    } catch {
-      // localStorage lleno o bloqueado (modo privado) — seguimos en memoria.
-    }
-    oyentes.forEach((avisar) => avisar());
+    escribir(clave, previos.includes(id) ? previos.filter((f) => f !== id) : [...previos, id]);
   };
 
-  return [favoritos, toggle];
+  // Deshacer un "Quitar": vuelve al lugar que tenía.
+  const reponer = (id, lugar) => {
+    const previos = leer(clave);
+    if (!previos.includes(id)) escribir(clave, [...previos.slice(0, lugar), id, ...previos.slice(lugar)]);
+  };
+
+  return [favoritos, toggle, reponer];
 }
