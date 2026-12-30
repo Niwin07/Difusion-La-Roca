@@ -1,48 +1,44 @@
-import { Download, Pause, Play, Volume2 } from "lucide-react";
+import { Download } from "lucide-react";
 import { urlDescarga } from "../../api/predicas";
-import { useAudioPlayer } from "../../context/AudioPlayerContext";
-import { useEsEscritorio } from "../../hooks/useEsEscritorio";
+import { useEscucha } from "../../hooks/useEscucha";
 import { textoPredica, tituloCompleto } from "../../utils/textoPredica";
 import { EagleMark } from "../icons/EagleMark";
+import { IconoEscucha } from "../ui/IconoEscucha";
 import { Skeleton } from "../ui/Skeleton";
 import styles from "./Destacada.module.css";
 
-function Marco({ children }) {
+function Marco({ rotulo, children }) {
   return (
-    <section className={styles.destacada} aria-label="La última prédica">
+    <section className={styles.destacada} aria-label={rotulo}>
       <div className={styles.arco} aria-hidden="true" />
       <EagleMark className={styles.aguila} />
-      <p className={styles.rotulo}>La última prédica</p>
+      <p className={styles.rotulo}>{rotulo}</p>
       {children}
     </section>
   );
 }
 
-export function DestacadaCargando() {
+export function DestacadaCargando({ rotulo }) {
   return (
-    <Marco>
+    <Marco rotulo={rotulo}>
       <div className={styles.textos} role="status">
-        <span className="sr-only">Cargando la última prédica</span>
-        <Skeleton width="80%" height="2.25rem" />
-        <Skeleton width="55%" height="1.25rem" />
+        <span className="sr-only">Cargando</span>
+        <Skeleton className={styles.brillo} width="80%" height="2.25rem" />
+        <Skeleton className={styles.brillo} width="55%" height="1.25rem" />
       </div>
-      <Skeleton height="64px" radius="32px" />
+      <Skeleton className={styles.brillo} height="64px" radius="32px" />
     </Marco>
   );
 }
 
-export function Destacada({ predica }) {
-  const { predicaActual, reproduciendo, escuchar } = useAudioPlayer();
-  const escritorio = useEsEscritorio();
-  const sonando = reproduciendo && predicaActual?.id === predica.id;
+// La prédica grande de Inicio: la última, o la de un enlace enviado.
+export function Destacada({ predica, rotulo }) {
+  const { sonando, escritorio, estado, opciones, tocar } = useEscucha(predica);
   const { titulo, fecha } = textoPredica(predica, { larga: true });
-
-  // En celular tocar de nuevo no pausa: abre el reproductor.
-  const Icono = !sonando ? Play : escritorio ? Pause : Volume2;
   const accion = !sonando ? "Escuchar" : escritorio ? "Pausar" : "Está sonando";
 
   return (
-    <Marco>
+    <Marco rotulo={rotulo}>
       <div className={styles.textos}>
         <h1 className={styles.titulo}>{titulo}</h1>
         {fecha && <p>{fecha}</p>}
@@ -50,8 +46,8 @@ export function Destacada({ predica }) {
       </div>
 
       <div className={styles.botones}>
-        <button type="button" className={styles.escuchar} onClick={() => escuchar(predica)}>
-          <Icono size={24} fill={Icono === Volume2 ? "none" : "currentColor"} aria-hidden="true" />
+        <button type="button" className={styles.escuchar} onClick={tocar}>
+          <IconoEscucha estado={estado} opciones={opciones} />
           {accion}
         </button>
         <a

@@ -84,6 +84,11 @@
   flex: none;
   color: var(--brand);
 }
+/* Mientras carga: apenas más claro que el cobre. */
+.destacada .brillo {
+  background: rgba(255, 255, 255, 0.2);
+}
+
 /* En celular, Bajar está en la pantalla completa. */
 .bajar {
   display: none;

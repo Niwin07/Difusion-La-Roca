@@ -5,6 +5,7 @@ import { useAudioPlayer } from "../../context/AudioPlayerContext";
 import { useEsEscritorio } from "../../hooks/useEsEscritorio";
 import { useFavorites } from "../../hooks/useFavorites";
 import { useShare } from "../../hooks/useShare";
+import { enlaceDe } from "../../utils/enlace";
 import { textoPredica, tituloCompleto } from "../../utils/textoPredica";
 import { guardarUltima } from "../../utils/ultimaPredica";
 import { BarraChica } from "./BarraChica";
@@ -158,7 +159,7 @@ export function AudioPlayer({ predica, datos, onClose }) {
     saltar,
     guardada: favoritos.includes(predica.id),
     guardar: () => toggleFavorito(predica.id),
-    enviar: () => compartir({ titulo: nombre, predicador: datos.predicador, url: predica.url_audio }),
+    enviar: () => compartir({ titulo: nombre, predicador: datos.predicador, url: enlaceDe(predica) }),
     enlaceBajar: urlDescarga(predica.url_audio, nombre),
   };
 

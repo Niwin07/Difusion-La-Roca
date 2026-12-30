@@ -23,25 +23,6 @@
   margin-top: -10px;
 }
 
-.verTodas {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  padding: 8px 32px;
-  border: 2px solid var(--inverse-bg);
-  border-radius: 28px;
-  color: var(--text-strong);
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.2;
-  text-decoration: none;
-}
-.verTodas:hover {
-  background: var(--inverse-bg);
-  color: var(--inverse-text);
-}
-
 @media (min-width: 1024px) {
   .inicio {
     display: grid;
@@ -60,8 +41,5 @@
     flex-wrap: wrap;
     gap: 14px;
     margin-top: -4px;
-  }
-  .verTodas {
-    min-height: 56px;
   }
 }

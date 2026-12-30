@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { useLocation, useSearch } from "wouter";
 import { useAudioPlayer } from "../../context/AudioPlayerContext";
 import { useListaPredicas } from "../../context/PredicasContext";
+import { pedidoEnDireccion } from "../../utils/enlace";
 import { textoPredica } from "../../utils/textoPredica";
 import { leerUltima } from "../../utils/ultimaPredica";
 import { AudioPlayer } from "./AudioPlayer";
@@ -18,6 +20,10 @@ export function AudioPlayerHost() {
   const { predicas } = useListaPredicas();
   // Se lee una sola vez, al abrir la app: después manda lo que esté sonando.
   const [ultima] = useState(leerUltima);
+  // Con una prédica compartida a la vista, ofrecer otra confunde.
+  const [location] = useLocation();
+  const pedido = pedidoEnDireccion(useSearch());
+  const viendoCompartida = location === "/" && pedido;
 
   // La lista cargada manda sobre lo guardado: ahí están las correcciones.
   const alDia = (predica) => {
@@ -31,7 +37,7 @@ export function AudioPlayerHost() {
     );
   }
 
-  if (!ultima || !ofrecerUltima) return null;
+  if (!ultima || !ofrecerUltima || viendoCompartida) return null;
 
   const predica = alDia(ultima.predica);
   return (
