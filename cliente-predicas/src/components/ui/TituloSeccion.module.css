@@ -1,0 +1,13 @@
+.titulo {
+  font-size: 2.125rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--text-strong);
+}
+
+@media (max-width: 19rem) {
+  .titulo {
+    font-size: min(2.125rem, 13vw);
+  }
+}

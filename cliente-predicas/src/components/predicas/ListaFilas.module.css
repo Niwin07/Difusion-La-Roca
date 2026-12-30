@@ -1,0 +1,38 @@
+@media (min-width: 1024px) {
+  .columnas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 48px;
+  }
+}
+
+/* De a una, y las seis en menos de 300 ms. */
+.entrando > li:nth-child(-n + 6) {
+  animation: entrar 170ms var(--curva) backwards;
+}
+.entrando > li:nth-child(2) {
+  animation-delay: 25ms;
+}
+.entrando > li:nth-child(3) {
+  animation-delay: 50ms;
+}
+.entrando > li:nth-child(4) {
+  animation-delay: 75ms;
+}
+.entrando > li:nth-child(5) {
+  animation-delay: 100ms;
+}
+.entrando > li:nth-child(6) {
+  animation-delay: 125ms;
+}
+@keyframes entrar {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrando > li:nth-child(n) {
+    animation: none;
+  }
+}

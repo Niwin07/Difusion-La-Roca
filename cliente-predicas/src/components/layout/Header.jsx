@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { EagleMark } from "../icons/EagleMark";
+import { BuscadorEncabezado } from "./BuscadorEncabezado";
 import { SECCIONES } from "./secciones";
 import styles from "./Header.module.css";
 
@@ -7,7 +8,7 @@ export function Header() {
   const [location] = useLocation();
 
   return (
-    <header className={styles.header}>
+    <header className={[styles.header, location !== "/" && styles.soloEscritorio].filter(Boolean).join(" ")}>
       <Link href="/" className={styles.brand}>
         <EagleMark className={styles.brandIcon} />
         La Roca
@@ -25,6 +26,8 @@ export function Header() {
           </Link>
         ))}
       </nav>
+
+      {location !== "/buscar" && <BuscadorEncabezado />}
     </header>
   );
 }

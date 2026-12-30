@@ -1,134 +1,109 @@
-import { usePredicas } from "../hooks/usePredicas";
-import { useFavorites } from "../hooks/useFavorites";
-import { useShare } from "../hooks/useShare";
-import { useAudioPlayer } from "../context/AudioPlayerContext";
-import { urlDescarga } from "../api/predicas";
-import { formatearFecha } from "../utils/formatFecha";
-import { textoPredica, tituloCompleto } from "../utils/textoPredica";
-import { PredicaFilters } from "../components/predicas/PredicaFilters";
-import { MessageGrid } from "../components/predicas/MessageGrid";
-import { MessageCard } from "../components/predicas/MessageCard";
-import { MessageCardSkeleton } from "../components/predicas/MessageCardSkeleton";
-import { EmptyState } from "../components/ui/EmptyState";
+import { Search } from "lucide-react";
+import { useListaPredicas } from "../context/PredicasContext";
+import { useFiltrosBuscar } from "../hooks/useFiltrosBuscar";
+import { PREDICADORES_OFICIALES, datosPredicador } from "../predicadores";
+import { OTROS, TODOS, filtrarPredicas } from "../utils/buscar";
+import { FilaPredica, FilasCargando } from "../components/predicas/FilaPredica";
+import { ListaFilas } from "../components/predicas/ListaFilas";
 import { ErrorState } from "../components/ui/ErrorState";
-import { Button } from "../components/ui/Button";
-import { Pagination } from "../components/ui/Pagination";
+import grande from "../components/ui/BotonGrande.module.css";
+import seccion from "../components/ui/TituloSeccion.module.css";
 import styles from "./BuscarPage.module.css";
 
+const nombreCorto = (predicador) =>
+  predicador === TODOS || predicador === OTROS ? predicador : datosPredicador(predicador).nombre;
+
+function tituloLista(predicador) {
+  if (predicador === TODOS) return "Las más nuevas";
+  return predicador === OTROS ? "Prédicas de otros" : `Prédicas de ${nombreCorto(predicador)}`;
+}
+
 export default function BuscarPage() {
-  const {
-    cargando,
-    error,
-    listas,
-    filtros,
-    setBusqueda,
-    setPredicador,
-    setAnio,
-    setFiltroFecha,
-    limpiarFiltros,
-    predicasVisibles,
-    totalFiltradas,
-    pagina,
-    setPagina,
-    totalPaginas,
-    itemsPorPagina,
-    recargar,
-  } = usePredicas();
+  const { predicas, cargando, error, recargar } = useListaPredicas({ actualizarAlEntrar: true });
+  const { texto, setTexto, predicador, setPredicador, cuantas, verMas } = useFiltrosBuscar();
 
-  const [favoritos, toggleFavorito] = useFavorites("favoritos");
-  const { predicaActual, reproduciendo, escucharOPausar } = useAudioPlayer();
-  const compartir = useShare();
+  const halladas = filtrarPredicas(predicas, { texto, predicador });
+  const visibles = halladas.slice(0, cuantas);
+  const sinLista = predicas.length === 0;
 
-  const handleFiltro = (parcial) => {
-    if ("busqueda" in parcial) setBusqueda(parcial.busqueda);
-    if ("predicador" in parcial) setPredicador(parcial.predicador);
-    if ("anio" in parcial) setAnio(parcial.anio);
-    if ("filtroFecha" in parcial) setFiltroFecha(parcial.filtroFecha);
-  };
-
-  const cambiarPagina = (n) => {
-    setPagina(n);
-    document.getElementById("resultados-predicas")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Enter guarda el teclado del teléfono: la lista ya está filtrada.
+  const alEnviar = (e) => {
+    e.preventDefault();
+    document.activeElement?.blur();
   };
 
   return (
     <>
-      <h1 className={styles.title}>Buscar</h1>
+      <h1 className={seccion.titulo}>Buscar</h1>
 
-      <PredicaFilters
-        filtros={filtros}
-        onChange={handleFiltro}
-        listas={listas}
-        onRefresh={recargar}
-        refrescando={cargando}
-      />
+      <form role="search" className={styles.buscador} onSubmit={alEnviar}>
+        <label htmlFor="texto-buscar" className="sr-only">
+          Buscar por nombre o fecha
+        </label>
+        <Search size={24} strokeWidth={2.4} aria-hidden="true" />
+        <input
+          id="texto-buscar"
+          type="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          placeholder="Nombre o fecha"
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+        />
+      </form>
 
-      <div id="resultados-predicas">
-        {cargando ? (
-          <MessageGrid>
-            {Array.from({ length: itemsPorPagina }).map((_, i) => (
-              <MessageCardSkeleton key={i} />
-            ))}
-          </MessageGrid>
-        ) : error ? (
-          <ErrorState
-            title="No se pudo cargar la biblioteca"
-            description="Revisá tu conexión e intentá de nuevo."
-            onRetry={recargar}
-          />
-        ) : predicasVisibles.length === 0 ? (
-          <EmptyState
-            title="No encontramos mensajes con esos filtros"
-            description="Probá con otra búsqueda o limpiá los filtros para ver todo el catálogo."
-            action={
-              <Button variant="primary" onClick={limpiarFiltros}>
-                Limpiar filtros
-              </Button>
-            }
-          />
-        ) : (
-          <>
-            <div className={styles.resultsHead}>
-              <span className={styles.resultsCount}>
-                {totalFiltradas} mensaje{totalFiltradas !== 1 ? "s" : ""}
-              </span>
-            </div>
-
-            <MessageGrid>
-              {predicasVisibles.map((predica, i) => (
-                <MessageCard
-                  key={predica.id}
-                  style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
-                  title={textoPredica(predica).titulo}
-                  predicador={predica.predicador}
-                  dateLabel={formatearFecha(predica.fecha)}
-                  tipo={predica.esTaller ? "taller" : "predica"}
-                  isPlaying={reproduciendo && predicaActual?.id === predica.id}
-                  isFavorite={favoritos.includes(predica.id)}
-                  onToggleFavorite={() => toggleFavorito(predica.id)}
-                  onShare={() => 
-                    compartir({
-                      titulo: tituloCompleto(predica),
-                      predicador: predica.predicador,
-                      url: predica.url_audio,
-                    })
-                  }
-                  downloadHref={urlDescarga(predica.url_audio, tituloCompleto(predica))}
-                  onPlay={() => escucharOPausar(predica)}
-                />
-              ))}
-            </MessageGrid>
-
-            <Pagination
-              page={pagina}
-              totalPages={totalPaginas}
-              onChange={cambiarPagina}
-              totalItems={totalFiltradas}
-              itemsPerPage={itemsPorPagina}
-            />
-          </>
-        )}
+      <div role="group" aria-label="Elegir predicador" className={styles.predicadores}>
+        {[TODOS, ...PREDICADORES_OFICIALES, OTROS].map((nombre) => (
+          <button
+            key={nombre}
+            type="button"
+            className={styles.predicador}
+            aria-pressed={nombre === predicador}
+            onClick={() => setPredicador(nombre)}
+          >
+            {nombreCorto(nombre)}
+          </button>
+        ))}
       </div>
+
+      {sinLista && error ? (
+        <ErrorState
+          title="No se pudieron cargar las prédicas"
+          description="Revisá tu conexión e intentá de nuevo."
+          onRetry={recargar}
+        />
+      ) : (
+        <section aria-labelledby="titulo-resultados">
+          <h2 id="titulo-resultados" className={styles.titulo}>
+            {tituloLista(predicador)}
+          </h2>
+          <p role="status" className="sr-only">
+            {sinLista && cargando ? "Cargando" : `${halladas.length} ${halladas.length === 1 ? "prédica" : "prédicas"}`}
+          </p>
+
+          {sinLista && cargando ? (
+            <ul>
+              <FilasCargando cuantas={6} />
+            </ul>
+          ) : halladas.length === 0 ? (
+            <p className={styles.vacio}>No encontramos ninguna. Probá con otro nombre o con un mes.</p>
+          ) : (
+            <ListaFilas seccion="buscar" columnas>
+              {visibles.map((predica) => (
+                <li key={predica.id}>
+                  <FilaPredica predica={predica} />
+                </li>
+              ))}
+            </ListaFilas>
+          )}
+
+          {halladas.length > visibles.length && (
+            <button type="button" className={[grande.contorno, styles.verMas].join(" ")} onClick={verMas}>
+              Ver más
+            </button>
+          )}
+        </section>
+      )}
     </>
   );
 }

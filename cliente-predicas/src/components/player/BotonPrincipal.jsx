@@ -1,5 +1,7 @@
-import { Pause, Play, RotateCw } from "lucide-react";
+import { IconoEscucha } from "../ui/IconoEscucha";
 import styles from "./BotonPrincipal.module.css";
+
+const OPCIONES = ["reproducir", "pausar", "reintentar"];
 
 // Reproducir, pausar o reintentar. Nunca se deshabilita ni se reemplaza
 // mientras carga: en iPhone el audio puede necesitar un segundo toque para
@@ -12,7 +14,7 @@ export function BotonPrincipal({
   reproduciendo = false,
   onClick,
 }) {
-  const Icono = error ? RotateCw : reproduciendo ? Pause : Play;
+  const estado = error ? "reintentar" : reproduciendo ? "pausar" : "reproducir";
   const etiqueta = error ? "Reintentar" : reproduciendo ? "Pausar" : "Reproducir";
 
   return (
@@ -23,7 +25,7 @@ export function BotonPrincipal({
       aria-label={etiqueta}
       aria-busy={cargando}
     >
-      <Icono aria-hidden="true" fill={error ? "none" : "currentColor"} />
+      <IconoEscucha estado={estado} opciones={OPCIONES} />
     </button>
   );
 }

@@ -1,0 +1,15 @@
+.pila {
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.pila > svg {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity var(--mov-corto) linear, transform var(--mov-corto) var(--curva);
+}
+.pila > svg[data-visible] {
+  opacity: 1;
+  transform: none;
+}

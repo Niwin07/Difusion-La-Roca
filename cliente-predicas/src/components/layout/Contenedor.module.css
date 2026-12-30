@@ -1,8 +1,11 @@
+/* En celular el encabezado está solo en Inicio: las demás secciones arrancan
+   por su título, debajo del área segura. */
 .contenedor {
   width: 100%;
-  max-width: var(--container-max);
+  max-width: 1440px;
   margin: 0 auto;
-  padding: var(--space-8) var(--container-padding) var(--space-10);
+  padding: calc(24px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 24px
+    calc(20px + env(safe-area-inset-left, 0px));
 }
 
 /* Letra muy agrandada: menos margen, más lugar para el texto. */
@@ -10,5 +13,11 @@
   .contenedor {
     padding-left: 12px;
     padding-right: 12px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .contenedor {
+    padding: 8px 48px 48px;
   }
 }

@@ -30,8 +30,9 @@
   }
 }
 
-/* En celular el menú está abajo (BottomNav). */
-.nav {
+/* En celular el menú está abajo (BottomNav) y se busca desde su sección. */
+.nav,
+.buscador {
   display: none;
 }
 
@@ -54,7 +55,6 @@
   color: var(--inverse-text);
 }
 
-/* Letra muy agrandada: el nombre y el botón de tema entran juntos. */
 @media (max-width: 19rem) {
   .header {
     gap: 8px;
@@ -71,8 +71,16 @@
   }
 }
 
+@media (max-width: 1023.98px) {
+  .soloEscritorio {
+    display: none;
+  }
+}
+
 @media (min-width: 1024px) {
   .header {
+    flex-wrap: wrap;
+    gap: 10px 28px;
     position: sticky;
     top: 0;
     z-index: var(--z-header);
@@ -90,5 +98,53 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+  }
+  .navBtn {
+    padding: 0 clamp(12px, 1.4vw, 20px);
+  }
+  .buscador {
+    position: relative;
+    flex: 1 1 220px;
+    max-width: 360px;
+    display: flex;
+    margin-left: auto;
+  }
+  .buscador svg {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    margin-top: -11px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .buscador input {
+    flex: 1;
+    min-width: 120px;
+    min-height: 48px;
+    padding: 4px 12px 4px 48px;
+    border: 2px solid var(--border-strong);
+    border-right: 0;
+    border-radius: 24px 0 0 24px;
+    background: var(--surface);
+    color: var(--text-strong);
+    font-size: var(--letra-base);
+    appearance: none;
+  }
+  .buscador input::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+  .buscador input:focus {
+    border-color: var(--accent);
+  }
+  .buscador button {
+    padding: 4px 20px 4px 16px;
+    border: 0;
+    border-radius: 0 24px 24px 0;
+    background: var(--inverse-bg);
+    color: var(--inverse-text);
+    font-size: var(--letra-base);
+    font-weight: 700;
+    cursor: pointer;
   }
 }

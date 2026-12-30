@@ -1,25 +1,84 @@
-.title {
-  margin-bottom: var(--space-5);
-  font-size: var(--text-3xl);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: var(--leading-tight);
+.buscador {
+  position: relative;
+  margin-top: 16px;
+  max-width: 640px;
+}
+.buscador svg {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  margin-top: -12px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.buscador input {
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 16px 8px 54px;
+  border: 2px solid var(--border-strong);
+  border-radius: 18px;
+  background: var(--surface);
   color: var(--text-strong);
+  font-size: var(--letra-media);
+  appearance: none;
+}
+.buscador input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+.buscador input:focus {
+  border-color: var(--accent);
 }
 
-.resultsHead {
+.predicadores {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: var(--space-4);
-  gap: var(--space-3);
   flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0 22px;
+}
+.predicador {
+  min-height: 48px;
+  padding: 4px 18px;
+  border: 2px solid var(--border-strong);
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--text-strong);
+  font-size: var(--letra-base);
+  font-weight: 700;
+  cursor: pointer;
+}
+.predicador:hover {
+  border-color: var(--accent);
+}
+.predicador[aria-pressed="true"] {
+  border-color: var(--inverse-bg);
+  background: var(--inverse-bg);
+  color: var(--inverse-text);
 }
 
-.resultsCount {
-  font-family: var(--font-ui);
-  font-size: var(--text-xs);
-  color: var(--text-faint);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+.titulo {
+  margin-bottom: 4px;
+  font-size: 1.3125rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.vacio {
+  margin: 12px 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+.verMas {
+  width: 100%;
+  margin-top: 20px;
+}
+
+@media (min-width: 1024px) {
+  .titulo {
+    font-size: 1.625rem;
+  }
+  .verMas {
+    width: auto;
+    margin: 28px auto 0;
+  }
 }
