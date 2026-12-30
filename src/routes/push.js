@@ -26,7 +26,7 @@ router.post(
   }),
 );
 
-router.get(
+router.post(
   "/notify-history",
   adminAuthLimiter,
   requireAdminPassword,

@@ -31,7 +31,8 @@ function requireAdminPassword(req, res, next) {
     );
   }
 
-  const password = req.body?.password ?? req.query?.password;
+  // Solo por body: en la URL quedaría en logs, historial y cachés.
+  const password = req.body?.password;
   if (!safeEqual(password, env.adminPassword)) {
     return next(new ApiError(401, "Contraseña incorrecta"));
   }
