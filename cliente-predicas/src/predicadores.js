@@ -25,7 +25,8 @@ const COLORES = {
 };
 const GRIS = "#4a5754";
 
-const TRATAMIENTOS = /^(profeta|pastora?|ap[oó]stol|herman[oa])\s+/i;
+const TRATAMIENTOS = /^(profeta|pastor(?:a|es)?|ap[oó]stol|herman[oa]|dr\.?|rev\.?)\s+/i;
+const CONECTORES = new Set(["y", "e", "de", "del", "la", "los", "las"]);
 
 // "Pastora Karina Lay" → { nombre: "Karina", iniciales: "KL", color }
 export function datosPredicador(nombreCompleto) {
@@ -33,6 +34,7 @@ export function datosPredicador(nombreCompleto) {
   return {
     nombre: palabras[0] || "",
     iniciales: palabras
+      .filter((p) => !CONECTORES.has(p.toLowerCase()))
       .slice(0, 2)
       .map((p) => p[0].toUpperCase())
       .join(""),

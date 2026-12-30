@@ -9,7 +9,7 @@ const syncState = require("./syncState");
 let mapaAlias = [];
 
 // Si falla o viene vacía tira error, y la sync se corta sin escribir nada: sin
-// los alias, todas las prédicas pasarían a "Otros Predicadores".
+// los alias, todas las prédicas perderían el nombre oficial del predicador.
 async function cargarAlias() {
   if (mapaAlias.length > 0) return mapaAlias;
 
