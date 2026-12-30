@@ -121,7 +121,35 @@ function parsearNombreArchivo(nombreArchivo) {
 
 const OTROS_PREDICADORES = "Otros Predicadores";
 
-// Aplica los alias de predicador (ej. "pablo" → "Profeta Pablo Lay") cargados desde DB.
+const TRATAMIENTOS = new Set([...PALABRAS_AUTOR, "pastores"]);
+const MINUSCULAS_NOMBRE = new Set(["y", "de", "del", "la", "los", "las"]);
+
+// Nombre de quien no tiene alias, tal como viene en el archivo pero prolijo:
+// "apostol sergio penizzotto (1)" → "Apóstol Sergio Penizzotto". Solo se tilda
+// el tratamiento: en nombres y apellidos no se puede saber. Devuelve null si no
+// queda ningún nombre.
+function prolijarNombre(autorTexto) {
+  const palabras = autorTexto
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/\([^)]*\)?/g, " ")
+    .replace(/[^\p{L}.'’\s]/gu, " ")
+    .split(/\s+/)
+    .filter((palabra) => /\p{L}/u.test(palabra));
+
+  if (palabras.join(" ") === "ministerio la roca") return null;
+
+  const conTratamiento = TRATAMIENTOS.has(palabras[0]?.replace(/\.$/, ""));
+  const nombre = conTratamiento ? palabras.slice(1) : palabras;
+  if (nombre.every((palabra) => MINUSCULAS_NOMBRE.has(palabra))) return null;
+
+  if (palabras[0] === "apostol") palabras[0] = "apóstol";
+  return palabras.map((p, i) => (i > 0 && MINUSCULAS_NOMBRE.has(p) ? p : cap(p))).join(" ");
+}
+
+// Aplica los alias de predicador (ej. "pablo" → "Profeta Pablo Lay") cargados
+// desde DB. Quien no tiene alias (invitados) queda con el nombre del archivo, y
+// solo si no hay ninguno, como "Otros Predicadores".
 function procesarNombreConAlias(nombreArchivo, listaAlias) {
   const { titulo, autorTexto, fecha, esTaller } = parsearNombreArchivo(nombreArchivo);
 
@@ -133,13 +161,8 @@ function procesarNombreConAlias(nombreArchivo, listaAlias) {
     }
   }
 
-  // Quien no está en la lista de predicadores (invitados, nombres que no se
-  // reconocen) se agrupa en una sola categoría.
-  if (!predicadorOficial) {
-    predicadorOficial = OTROS_PREDICADORES;
-  }
-
-  return { titulo, predicador: predicadorOficial, fecha, esTaller };
+  const predicador = predicadorOficial || prolijarNombre(autorTexto) || OTROS_PREDICADORES;
+  return { titulo, predicador, fecha, esTaller };
 }
 
 module.exports = {

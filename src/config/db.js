@@ -94,7 +94,8 @@ CREATE TABLE IF NOT EXISTS notificaciones_enviadas (
 
 // === PREDICADORES ===
 // Texto que puede aparecer en el nombre del archivo de Drive → nombre oficial.
-// Quien no esté en esta lista se agrupa como "Otros Predicadores".
+// Quien no esté en esta lista (invitados) queda con el nombre que trae el
+// archivo; en el sitio se agrupan en el botón "Otros" de Buscar.
 // La sync busca cada alias dentro del autor (en minúsculas, el más largo
 // primero), por eso van el nombre completo, el nombre de pila y la variante
 // sin tilde. Se insertan solo si no existen: no pisa cambios hechos a mano.
