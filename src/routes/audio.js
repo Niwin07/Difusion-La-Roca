@@ -1,3 +1,4 @@
+const { pipeline } = require("node:stream/promises");
 const { Router } = require("express");
 const { getDrive } = require("../config/googleDrive");
 const { ApiError } = require("../middleware/errorHandler");
@@ -18,56 +19,142 @@ function validarDriveId(id) {
   return id;
 }
 
+// Pasa el stream de Drive al cliente y nunca deja la respuesta colgada:
+// pipeline destruye las dos puntas si cualquiera de ellas se corta.
+//
+// Mejora futura: en Vercel la función no se entera de que el cliente se fue
+// salvo que vercel.json active "supportsCancellation". Convendría una función
+// aparte solo para audio/descargas, para no alcanzar también a la sync.
+async function enviarStream(origen, res) {
+  // El código de error puede ser el mismo si corta Drive o si se va el
+  // cliente. Lo que los distingue es si la respuesta ya estaba cerrada
+  // cuando falló el origen.
+  let cortoDrive = false;
+  origen.once("error", () => {
+    cortoDrive = !res.destroyed;
+  });
+
+  try {
+    await pipeline(origen, res);
+  } catch (error) {
+    if (cortoDrive) {
+      console.error("❌ Drive cortó la transferencia de audio:", error.message);
+    }
+  }
+}
+
+// Errores previos al envío. Si el cliente ya se fue no hay a quién
+// responderle; si ya salieron los headers, solo queda cerrar la conexión.
+function manejarError(error, res, next) {
+  if (res.destroyed) return;
+  if (res.headersSent) {
+    res.destroy();
+    return;
+  }
+  next(error);
+}
+
+function responderRangoInvalido(res, size) {
+  res.status(416).setHeader("Content-Range", `bytes */${size}`);
+  res.end();
+}
+
 // --- PROXY DE AUDIO INTELIGENTE (SOPORTA SEEKING/ADELANTAR) ---
 router.get("/audio/:id", async (req, res, next) => {
+  let origen = null;
+  let size = null;
+
   try {
     const fileId = validarDriveId(req.params.id);
     const drive = getDrive();
 
     // 1. Obtener metadata (sin descargar el archivo)
-    const fileMetadata = await drive.files.get({ fileId, fields: "size, mimeType" });
+    const { data: metadata } = await drive.files.get({ fileId, fields: "size, mimeType" });
+    if (res.destroyed) return;
 
-    // 2. Configurar headers
-    res.setHeader("Content-Type", fileMetadata.data.mimeType || "audio/mpeg");
-    res.setHeader("Content-Length", fileMetadata.data.size);
-    res.setHeader("Accept-Ranges", "bytes");
+    // Drive manda el tamaño como texto. Sin un tamaño válido no se pueden
+    // atender rangos: se manda el archivo completo y no se los anuncia.
+    const sizeNumerico = Number(metadata.size);
+    if (Number.isSafeInteger(sizeNumerico) && sizeNumerico > 0) size = sizeNumerico;
+
+    // 2. Interpretar el rango. Con varios rangos juntos u otra unidad que no
+    // sea bytes se responde el archivo completo, como permite el estándar.
+    let rango = null;
+    if (size !== null && req.headers.range) {
+      const rangos = req.range(size);
+      if (!Array.isArray(rangos)) return responderRangoInvalido(res, size);
+      if (rangos.type === "bytes" && rangos.length === 1) rango = rangos[0];
+    }
+
+    // 3. Obtener el stream (completo o solo el tramo pedido)
+    const respuesta = await drive.files.get(
+      { fileId, alt: "media" },
+      {
+        responseType: "stream",
+        headers: rango ? { Range: `bytes=${rango.start}-${rango.end}` } : {},
+      },
+    );
+    origen = respuesta.data;
+    if (res.destroyed) {
+      origen.destroy();
+      return;
+    }
+
+    // 4. Headers, recién ahora: si Drive falla, el error no sale cacheable
+    res.setHeader("Content-Type", metadata.mimeType || "audio/mpeg");
     // Cachear en el navegador por 1 hora para que no te pidan el mismo audio a cada rato
     res.setHeader("Cache-Control", "public, max-age=3600");
+    if (size !== null) res.setHeader("Accept-Ranges", "bytes");
 
-    // 3. Obtener el stream
-    const response = await drive.files.get({ fileId, alt: "media" }, { responseType: "stream" });
+    // Solo es 206 si Drive de verdad mandó el tramo. Los headers de gaxios 7
+    // se leen con .get(), no como propiedades.
+    if (rango && respuesta.status === 206) {
+      res.status(206);
+      res.setHeader(
+        "Content-Range",
+        respuesta.headers.get("content-range") || `bytes ${rango.start}-${rango.end}/${size}`,
+      );
+      res.setHeader(
+        "Content-Length",
+        respuesta.headers.get("content-length") || rango.end - rango.start + 1,
+      );
+    } else if (size !== null) {
+      res.setHeader("Content-Length", size);
+    }
 
-    // 4. Pipe directo — si el cliente corta la conexión, cortamos la descarga de Google
-    response.data.pipe(res);
-
-    res.on("close", () => {
-      if (!res.writableEnded) {
-        response.data.destroy();
-      }
-    });
+    await enviarStream(origen, res);
   } catch (error) {
-    // Ignoramos error si es porque el cliente cortó la conexión
-    if (error.code === "ECONNRESET" || error.code === "EPIPE") return;
-    next(error);
+    origen?.destroy();
+    if (error.status === 416 && size !== null && !res.headersSent && !res.destroyed) {
+      return responderRangoInvalido(res, size);
+    }
+    manejarError(error, res, next);
   }
 });
 
 // --- DESCARGA DIRECTA ---
 router.get("/download/:id", async (req, res, next) => {
+  let origen = null;
+
   try {
     const fileId = validarDriveId(req.params.id);
     const customName = req.query.name || "mensaje-la-roca";
     const drive = getDrive();
 
-    const response = await drive.files.get({ fileId, alt: "media" }, { responseType: "stream" });
+    const respuesta = await drive.files.get({ fileId, alt: "media" }, { responseType: "stream" });
+    origen = respuesta.data;
+    if (res.destroyed) {
+      origen.destroy();
+      return;
+    }
 
     res.setHeader("Content-Disposition", `attachment; filename="${customName}.mp3"`);
     res.setHeader("Content-Type", "audio/mpeg");
 
-    response.data.pipe(res);
+    await enviarStream(origen, res);
   } catch (error) {
-    if (error.code === "ECONNRESET" || error.code === "EPIPE") return;
-    next(error);
+    origen?.destroy();
+    manejarError(error, res, next);
   }
 });
 

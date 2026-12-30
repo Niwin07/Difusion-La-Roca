@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Play, Pause, X, ExternalLink, Volume2, Loader2 } from "lucide-react";
 import { BASE_URL } from "../../api/client";
 import { getDriveId } from "../../api/predicas";
+import { useAudioPlayer } from "../../context/AudioPlayerContext";
 import { IconButton } from "../ui/IconButton";
 import styles from "./AudioPlayer.module.css";
 
@@ -12,12 +13,27 @@ function formatTime(time) {
   return `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
 }
 
+// Guarda por dónde va la prédica, leyendo la posición real del <audio>. Al
+// llegar al final el navegador avisa primero "pause" y después "ended": por
+// eso, si ya terminó, borra el progreso en vez de guardar el final.
+function guardarProgreso(id, audio) {
+  if (!audio) return;
+  try {
+    if (audio.ended) {
+      localStorage.removeItem(`progress_${id}`);
+    } else if (audio.currentTime > 0) {
+      localStorage.setItem(`progress_${id}`, audio.currentTime.toString());
+    }
+  } catch {
+    // localStorage lleno o bloqueado (modo privado) — se sigue sin guardar.
+  }
+}
+
 // Se monta con key={predica.id} desde el host (ver AudioPlayerHost) — así
 // cada mensaje arranca con estado 100% limpio sin tener que resetear nada
 // a mano.
 export function AudioPlayer({ predica, onClose }) {
-  const audioRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const { audioRef, reproduciendo, setReproduciendo, iniciar, alternar } = useAudioPlayer();
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
@@ -30,18 +46,33 @@ export function AudioPlayer({ predica, onClose }) {
   }, [predica.url_audio]);
 
   useEffect(() => {
-    if (!isPlaying) return;
-    const interval = setInterval(() => {
-      if (audioRef.current && currentTime > 0) {
-        localStorage.setItem(`progress_${predica.id}`, currentTime.toString());
-      }
-    }, 5000);
+    if (!reproduciendo) return;
+    const interval = setInterval(() => guardarProgreso(predica.id, audioRef.current), 5000);
     return () => clearInterval(interval);
-  }, [isPlaying, currentTime, predica.id]);
+  }, [reproduciendo, predica.id, audioRef]);
+
+  // Guardar al irse de la página y al desmontar (cerrar el reproductor,
+  // cambiar de prédica o pasar a /admin). El elemento se captura acá porque
+  // al desmontar la ref ya está vacía.
+  useEffect(() => {
+    const audio = audioRef.current;
+    const guardar = () => guardarProgreso(predica.id, audio);
+    window.addEventListener("pagehide", guardar);
+    return () => {
+      window.removeEventListener("pagehide", guardar);
+      guardar();
+    };
+  }, [predica.id, audioRef]);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
-  }, [volume]);
+  }, [volume, audioRef]);
+
+  // También corre en un reintento (audio.load() tras un error).
+  const onLoadStart = () => {
+    setError(false);
+    setLoading(true);
+  };
 
   const onLoadedMetadata = () => {
     setLoading(false);
@@ -54,18 +85,27 @@ export function AudioPlayer({ predica, onClose }) {
       setCurrentTime(savedProgress);
     }
 
-    audioRef.current
-      .play()
-      .then(() => setIsPlaying(true))
-      .catch(() => setIsPlaying(false));
+    iniciar();
   };
 
   const onTimeUpdate = () => {
     if (audioRef.current) setCurrentTime(audioRef.current.currentTime);
   };
 
+  const onPause = () => {
+    setReproduciendo(false);
+    guardarProgreso(predica.id, audioRef.current);
+  };
+
+  // Si el audio se cae, el navegador no avisa con "pause".
+  const onError = () => {
+    setReproduciendo(false);
+    guardarProgreso(predica.id, audioRef.current);
+    setError(true);
+    setLoading(false);
+  };
+
   const onEnded = () => {
-    setIsPlaying(false);
     setCurrentTime(0);
     localStorage.removeItem(`progress_${predica.id}`);
   };
@@ -74,17 +114,6 @@ export function AudioPlayer({ predica, onClose }) {
     const newTime = parseFloat(e.target.value);
     setCurrentTime(newTime);
     if (audioRef.current) audioRef.current.currentTime = newTime;
-  };
-
-  const togglePlay = () => {
-    if (!audioRef.current) return;
-    if (isPlaying) {
-      audioRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      audioRef.current.play();
-      setIsPlaying(true);
-    }
   };
 
   return (
@@ -97,11 +126,11 @@ export function AudioPlayer({ predica, onClose }) {
             <IconButton
               variant="solid"
               className={styles.playToggle}
-              onClick={togglePlay}
+              onClick={alternar}
               disabled={error}
-              aria-label={isPlaying ? "Pausar" : "Reproducir"}
+              aria-label={reproduciendo ? "Pausar" : "Reproducir"}
             >
-              {isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
+              {reproduciendo ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
             </IconButton>
           )}
           <div className={styles.meta}>
@@ -171,13 +200,13 @@ export function AudioPlayer({ predica, onClose }) {
       <audio
         ref={audioRef}
         src={audioUrl}
+        onLoadStart={onLoadStart}
         onLoadedMetadata={onLoadedMetadata}
+        onPlay={() => setReproduciendo(true)}
+        onPause={onPause}
         onTimeUpdate={onTimeUpdate}
         onEnded={onEnded}
-        onError={() => {
-          setError(true);
-          setLoading(false);
-        }}
+        onError={onError}
       />
     </div>
   );

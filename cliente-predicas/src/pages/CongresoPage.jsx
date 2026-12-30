@@ -17,7 +17,7 @@ export default function CongresoPage() {
   const { cargando, error, diaActivo, setDiaActivo, sesiones, predicas, talleres, totalPredicas, totalTalleres, recargar } =
     useCongreso();
   const [favoritos, toggleFavorito] = useFavorites("favoritosCongreso");
-  const { predicaActual, reproducir } = useAudioPlayer();
+  const { predicaActual, reproduciendo, reproducir } = useAudioPlayer();
   const compartir = useShare();
 
   const renderSesion = (sesion, index) => (
@@ -29,7 +29,7 @@ export default function CongresoPage() {
       predicador={sesion.predicador || "Congreso 2026"}
       dateLabel={DIAS_CONFIG.find((d) => d.key === diaActivo)?.nombre}
       tipo={sesion.tipo}
-      isPlaying={predicaActual?.id === sesion.id}
+      isPlaying={reproduciendo && predicaActual?.id === sesion.id}
       isFavorite={favoritos.includes(sesion.id)}
       onToggleFavorite={() => toggleFavorito(sesion.id)}
       onShare={() => compartir({ titulo: sesion.nombre, predicador: sesion.predicador || "Congreso 2026", url: sesion.url })}

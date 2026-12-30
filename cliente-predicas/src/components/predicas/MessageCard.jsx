@@ -63,7 +63,7 @@ export function MessageCard({
               <Download size={14} />
             </IconButton>
           )}
-          <button className={styles.playBtn} onClick={onPlay} aria-label={isPlaying ? `Reproduciendo "${title}"` : `Escuchar "${title}"`}>
+          <button className={styles.playBtn} onClick={onPlay} aria-label={isPlaying ? `Pausar "${title}"` : `Escuchar "${title}"`}>
             {isPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
             <span>{isPlaying ? "Sonando" : "Escuchar"}</span>
           </button>
