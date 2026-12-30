@@ -57,9 +57,17 @@
   color: var(--accent-contrast);
 }
 
+/* Letra muy agrandada: más lugar para el nombre. */
 @media (max-width: 19rem) {
+  .fila {
+    gap: 8px;
+  }
   .titulo {
-    font-size: min(1.25rem, 9.5vw);
+    font-size: min(1.25rem, 8.5vw);
+  }
+  .circulo {
+    width: 40px;
+    height: 40px;
   }
 }
 

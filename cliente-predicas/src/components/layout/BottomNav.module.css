@@ -45,6 +45,14 @@
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
+  white-space: nowrap;
+}
+
+.items[data-dos-filas] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.items[data-dos-filas] .indicador {
+  display: none;
 }
 .item svg {
   stroke-width: 2.2;
@@ -54,16 +62,10 @@
   font-weight: 700;
 }
 
-/* Letra muy agrandada: dos filas de dos, con el nombre entero. */
+/* Letra muy agrandada. */
 @media (max-width: 19rem) {
-  .items {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .item {
     font-size: min(var(--letra-min), 9vw);
-  }
-  .indicador {
-    display: none;
   }
 }
 

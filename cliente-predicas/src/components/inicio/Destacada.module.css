@@ -114,7 +114,7 @@
     padding-top: 0;
   }
   .titulo {
-    font-size: min(1.75rem, 12vw);
+    font-size: min(1.75rem, 11vw);
   }
   .escuchar {
     gap: 8px;

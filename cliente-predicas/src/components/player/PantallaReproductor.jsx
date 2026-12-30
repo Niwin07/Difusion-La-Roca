@@ -29,6 +29,7 @@ export function PantallaReproductor({ abierta, onVolver, ...reproductor }) {
 
   useEffect(() => {
     if (!abierta) return;
+    const pantalla = pantallaRef.current;
     const anterior = document.activeElement;
     volverRef.current?.focus({ preventScroll: true });
     document.body.style.overflow = "hidden";
@@ -37,7 +38,8 @@ export function PantallaReproductor({ abierta, onVolver, ...reproductor }) {
       // Al cerrarse, lo de atrás todavía puede estar inerte. Si mientras tanto
       // se tocó otra cosa, el foco queda ahí.
       requestAnimationFrame(() => {
-        if (document.activeElement === document.body) anterior?.focus?.({ preventScroll: true });
+        const actual = document.activeElement;
+        if (actual === document.body || pantalla.contains(actual)) anterior?.focus?.({ preventScroll: true });
       });
     };
   }, [abierta]);
