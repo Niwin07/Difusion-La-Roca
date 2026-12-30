@@ -11,14 +11,17 @@ export function useNotify(password) {
   const [enviando, setEnviando] = useState(false);
   const [historial, setHistorial] = useState([]);
   const [cargandoHistorial, setCargandoHistorial] = useState(false);
+  const [errorHistorial, setErrorHistorial] = useState(false);
 
   const cargarHistorial = async () => {
     setCargandoHistorial(true);
+    setErrorHistorial(false);
     try {
       const data = await getNotifyHistory(password);
       setHistorial(data);
     } catch {
-      // silencioso — el historial no es crítico para el flujo principal
+      // No es crítico para enviar: se avisa en su sección, sin toast.
+      setErrorHistorial(true);
     } finally {
       setCargandoHistorial(false);
     }
@@ -42,5 +45,5 @@ export function useNotify(password) {
     }
   };
 
-  return { form, setForm, enviando, enviar, historial, cargandoHistorial, cargarHistorial };
+  return { form, setForm, enviando, enviar, historial, cargandoHistorial, errorHistorial, cargarHistorial };
 }

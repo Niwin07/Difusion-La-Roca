@@ -7,6 +7,9 @@ const { ApiError } = require("../middleware/errorHandler");
 const NOTIFY_TITLE_MAX = 65;
 const NOTIFY_BODY_MAX = 150;
 
+// Que un servicio de push que no responde no deje esperando a la sync.
+const PUSH_TIMEOUT_MS = 10 * 1000;
+
 const FRASES_RECORDATORIO = [
   "Hay mensajes esperándote en la app",
   "Cuando tengas un momento, hay Palabra para vos",
@@ -41,37 +44,47 @@ async function suscribir(suscripcion) {
 // Antes esta misma lógica estaba copiada 3 veces (notify-custom,
 // notificarNuevaPredica, notificarRecordatorio), cada una borrando las
 // suscripciones muertas una por una en vez de en batch.
+// "enviados" son los que aceptó el servicio de push. Los que fallan o vencen
+// el tiempo van en "fallidos" y conservan su suscripción.
 async function enviarATodos(payload) {
-  if (!isConfigured) return { enviados: 0, eliminados: 0 };
+  if (!isConfigured) return { enviados: 0, eliminados: 0, fallidos: 0 };
 
-  const { rows: suscripciones } = await db.query(
+  const { rows: suscripciones } = await db.leer(
     "SELECT id, endpoint, p256dh, auth FROM suscripciones_push",
   );
-  if (suscripciones.length === 0) return { enviados: 0, eliminados: 0 };
+  if (suscripciones.length === 0) return { enviados: 0, eliminados: 0, fallidos: 0 };
 
   const idsAEliminar = [];
+  let enviados = 0;
+  let fallidos = 0;
   await Promise.all(
     suscripciones.map(async (sub) => {
       const pushConfig = { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } };
       try {
-        await webPush.sendNotification(pushConfig, JSON.stringify(payload));
+        await webPush.sendNotification(pushConfig, JSON.stringify(payload), { timeout: PUSH_TIMEOUT_MS });
+        enviados++;
       } catch (error) {
         if (error.statusCode === 410 || error.statusCode === 404) {
           idsAEliminar.push(sub.id);
+        } else {
+          fallidos++;
         }
       }
     }),
   );
 
+  if (fallidos > 0) {
+    console.warn(`⚠️ Notificaciones fallidas: ${fallidos}`);
+  }
   if (idsAEliminar.length > 0) {
     await db.query("DELETE FROM suscripciones_push WHERE id = ANY($1::int[])", [idsAEliminar]);
   }
 
-  return { enviados: suscripciones.length - idsAEliminar.length, eliminados: idsAEliminar.length };
+  return { enviados, eliminados: idsAEliminar.length, fallidos };
 }
 
 async function notificarNuevaPredica(cantidadNuevas) {
-  if (!isConfigured) return { enviados: 0, eliminados: 0 };
+  if (!isConfigured) return { enviados: 0, eliminados: 0, fallidos: 0 };
 
   const payload = {
     title: "¡Nuevo mensaje de La Roca! 🦅",
@@ -91,7 +104,7 @@ async function notificarNuevaPredica(cantidadNuevas) {
 }
 
 async function notificarRecordatorio() {
-  if (!isConfigured) return { enviados: 0, eliminados: 0 };
+  if (!isConfigured) return { enviados: 0, eliminados: 0, fallidos: 0 };
 
   const payload = {
     title: "Ministerio Profético La Roca",
@@ -143,7 +156,7 @@ async function enviarNotificacionPersonalizada({ title, body, url }) {
 }
 
 async function obtenerHistorial() {
-  const { rows } = await db.query(
+  const { rows } = await db.leer(
     `SELECT id, titulo, cuerpo, url, enviados, eliminados, creado_en
      FROM notificaciones_enviadas ORDER BY creado_en DESC LIMIT 20`,
   );

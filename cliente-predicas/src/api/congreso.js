@@ -1,3 +1,3 @@
-import { request } from "./client";
+import { requestLista } from "./client";
 
-export const getCongreso = () => request("/api/congreso");
+export const getCongreso = () => requestLista("/api/congreso");
