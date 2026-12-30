@@ -65,7 +65,7 @@ export const notifyCustom = ({ title, body, url, password }) =>
   request("/api/notify-custom", { method: "POST", body: { title, body, url, password } });
 
 export const getNotifyHistory = (password) =>
-  request(`/api/notify-history?password=${encodeURIComponent(password)}`);
+  request("/api/notify-history", { method: "POST", body: { password } });
 
 export const sendTestPush = (password) =>
   request("/api/test-push", { method: "POST", body: { password } });
