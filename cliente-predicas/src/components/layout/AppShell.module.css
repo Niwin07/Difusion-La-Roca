@@ -31,3 +31,10 @@
   bottom: 0;
   z-index: var(--z-player);
 }
+
+@media (max-width: 1023.98px) {
+  .abajo {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+}

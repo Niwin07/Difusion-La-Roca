@@ -1,12 +1,15 @@
 import { useEffect, useRef } from "react";
+import { BottomNav } from "./BottomNav";
 import { Header } from "./Header";
 import { ToastViewport } from "../ui/ToastViewport";
 import { AudioPlayerHost } from "../player/AudioPlayerHost";
 import { useAudioPlayer } from "../../context/AudioPlayerContext";
+import { useVolverArriba } from "../../hooks/useVolverArriba";
 import styles from "./AppShell.module.css";
 
 export function AppShell({ children }) {
   const { pantallaAbierta } = useAudioPlayer();
+  useVolverArriba();
   const shellRef = useRef(null);
   const abajoRef = useRef(null);
 
@@ -29,6 +32,7 @@ export function AppShell({ children }) {
       </div>
       <div className={styles.abajo} ref={abajoRef}>
         <AudioPlayerHost />
+        <BottomNav inert={pantallaAbierta} />
       </div>
       <ToastViewport arriba={pantallaAbierta} />
     </div>

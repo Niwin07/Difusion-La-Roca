@@ -1,0 +1,43 @@
+.nav {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 6px calc(8px + env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px))
+    calc(8px + env(safe-area-inset-left, 0px));
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 60px;
+  color: var(--text-muted);
+  font-size: var(--letra-min);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.item svg {
+  stroke-width: 2.2;
+}
+.item[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Letra muy agrandada: "Congreso" crece hasta donde entra entero. */
+@media (max-width: 19rem) {
+  .item {
+    font-size: 7vw;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nav {
+    display: none;
+  }
+}

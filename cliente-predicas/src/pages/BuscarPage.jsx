@@ -1,12 +1,10 @@
-import { BellRing, Heart } from "lucide-react";
 import { usePredicas } from "../hooks/usePredicas";
 import { useFavorites } from "../hooks/useFavorites";
 import { useShare } from "../hooks/useShare";
-import { usePushPermission } from "../hooks/usePushPermission";
 import { useAudioPlayer } from "../context/AudioPlayerContext";
-import { BASE_URL } from "../api/client";
-import { getDriveId } from "../api/predicas";
+import { urlDescarga } from "../api/predicas";
 import { formatearFecha } from "../utils/formatFecha";
+import { textoPredica, tituloCompleto } from "../utils/textoPredica";
 import { PredicaFilters } from "../components/predicas/PredicaFilters";
 import { MessageGrid } from "../components/predicas/MessageGrid";
 import { MessageCard } from "../components/predicas/MessageCard";
@@ -15,13 +13,12 @@ import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorState } from "../components/ui/ErrorState";
 import { Button } from "../components/ui/Button";
 import { Pagination } from "../components/ui/Pagination";
-import styles from "./HomePage.module.css";
+import styles from "./BuscarPage.module.css";
 
-export default function HomePage() {
+export default function BuscarPage() {
   const {
     cargando,
     error,
-    stats,
     listas,
     filtros,
     setBusqueda,
@@ -41,7 +38,6 @@ export default function HomePage() {
   const [favoritos, toggleFavorito] = useFavorites("favoritos");
   const { predicaActual, reproduciendo, escucharOPausar } = useAudioPlayer();
   const compartir = useShare();
-  const { permiso, activando, activar } = usePushPermission();
 
   const handleFiltro = (parcial) => {
     if ("busqueda" in parcial) setBusqueda(parcial.busqueda);
@@ -57,40 +53,7 @@ export default function HomePage() {
 
   return (
     <>
-      <section className={styles.hero}>
-        <span className={styles.eyebrow}>Ministerio Profético La Roca</span>
-        <h1 className={styles.title}>Canal de Difusión</h1>
-        <p className={styles.subtitle}>
-          Escuchá, descargá y compartí las prédicas y talleres del ministerio, todo en un mismo lugar.
-        </p>
-
-        {stats && (
-          <div className={styles.statsRow}>
-            <span>
-              <strong>{stats.total}</strong> mensajes
-            </span>
-            <span className={styles.dot}>•</span>
-            <span>
-              Desde <strong>{stats.ultimoAnio}</strong>
-            </span>
-            {favoritos.length > 0 && (
-              <>
-                <span className={styles.dot}>•</span>
-                <span className={styles.favCount}>
-                  <Heart size={13} fill="currentColor" /> {favoritos.length}
-                </span>
-              </>
-            )}
-          </div>
-        )}
-
-        {"Notification" in window && permiso === "default" && (
-          <Button variant="secondary" size="sm" className={styles.notifyBtn} onClick={activar} loading={activando}>
-            <BellRing size={15} />
-            Recibir alertas de nuevos mensajes
-          </Button>
-        )}
-      </section>
+      <h1 className={styles.title}>Buscar</h1>
 
       <PredicaFilters
         filtros={filtros}
@@ -136,15 +99,21 @@ export default function HomePage() {
                 <MessageCard
                   key={predica.id}
                   style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}
-                  title={predica.titulo}
+                  title={textoPredica(predica).titulo}
                   predicador={predica.predicador}
                   dateLabel={formatearFecha(predica.fecha)}
                   tipo={predica.esTaller ? "taller" : "predica"}
                   isPlaying={reproduciendo && predicaActual?.id === predica.id}
                   isFavorite={favoritos.includes(predica.id)}
                   onToggleFavorite={() => toggleFavorito(predica.id)}
-                  onShare={() => compartir({ titulo: predica.titulo, predicador: predica.predicador, url: predica.url_audio })}
-                  downloadHref={`${BASE_URL}/api/download/${getDriveId(predica.url_audio)}?name=${encodeURIComponent(predica.titulo)}`}
+                  onShare={() => 
+                    compartir({
+                      titulo: tituloCompleto(predica),
+                      predicador: predica.predicador,
+                      url: predica.url_audio,
+                    })
+                  }
+                  downloadHref={urlDescarga(predica.url_audio, tituloCompleto(predica))}
                   onPlay={() => escucharOPausar(predica)}
                 />
               ))}
