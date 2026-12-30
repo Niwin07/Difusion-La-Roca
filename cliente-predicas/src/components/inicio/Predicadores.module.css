@@ -6,40 +6,32 @@
   line-height: 1.2;
 }
 
-/* En celular se desliza al costado de borde a borde de la pantalla, con el
-   siguiente asomando para que se note que hay más. */
+/* Todos del mismo ancho, en una fila. El mínimo va en rem para que, con la letra
+   agrandada, los que no entran bajen al renglón siguiente. */
 .lista {
-  display: flex;
-  gap: 14px;
-  margin: 0 -20px;
-  padding: 4px 20px 8px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: 20px;
-  scrollbar-width: none;
-}
-.lista::-webkit-scrollbar {
-  display: none;
-}
-.lista li {
-  flex: none;
-  scroll-snap-align: start;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr));
+  gap: 12px;
 }
 
 .predicador {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  min-width: 88px;
+  gap: 10px;
+  height: 100%;
+  min-height: 76px;
+  padding: 9px 10px;
+  border: 2px solid var(--border-strong);
+  border-radius: 20px;
+  background: var(--surface);
   color: var(--text-strong);
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1.25;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
   text-decoration: none;
 }
 .predicador:hover {
-  color: var(--accent);
+  border-color: var(--accent);
 }
 
 @media (min-width: 1024px) {
@@ -48,17 +40,9 @@
     font-size: 1.875rem;
     letter-spacing: -0.02em;
   }
-  .lista {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
-    gap: 12px 8px;
-    margin: 0;
-    padding: 4px 0 0;
-    overflow: visible;
-  }
   .predicador {
-    min-width: 0;
-    font-size: var(--letra-base);
-    font-weight: 700;
+    gap: 14px;
+    padding: 9px 16px;
+    font-size: 1.25rem;
   }
 }

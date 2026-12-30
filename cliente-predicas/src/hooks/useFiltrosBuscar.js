@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "wouter";
 import { useHistoryState } from "wouter/use-browser-location";
-import { PREDICADORES_OFICIALES } from "../predicadores";
-import { OTROS, TODOS } from "../utils/buscar";
+import { OTROS, TODOS, buscarDestacado } from "../utils/buscar";
 
 export const DE_A = 12;
 const ESPERA_MS = 300;
@@ -18,7 +17,8 @@ export function useFiltrosBuscar() {
   const [texto, setTexto] = useState(textoEnDireccion);
 
   const pedido = parametros.get("predicador");
-  const predicador = pedido === OTROS || PREDICADORES_OFICIALES.includes(pedido) ? pedido : TODOS;
+  // Un enlace viejo puede traer a alguien que ya no tiene botón: se muestran todas.
+  const predicador = pedido === OTROS || buscarDestacado(pedido) ? pedido : TODOS;
   const cuantas = Number.isInteger(estado?.cuantas) ? estado.cuantas : DE_A;
 
   // Sin el estado anterior: al cambiar un filtro se vuelve a las primeras 12.
