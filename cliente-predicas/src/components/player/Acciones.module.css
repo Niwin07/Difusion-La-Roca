@@ -1,0 +1,42 @@
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 8px;
+}
+
+.accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: #ffffff;
+  font-size: var(--letra-base);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+}
+.accion svg {
+  flex: none;
+}
+.late {
+  animation: latir var(--mov) ease-out;
+}
+@keyframes latir {
+  45% {
+    transform: scale(1.4);
+  }
+}
+.accion:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.accion:focus-visible {
+  outline-color: #ffffff;
+}

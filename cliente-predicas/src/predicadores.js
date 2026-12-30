@@ -12,3 +12,30 @@ export const PREDICADORES_OFICIALES = [
   "Pastora Candela Lay",
   "Hermano Eduardo Cepeda",
 ];
+
+// Color de cada predicador, para reconocerlo de un vistazo. Todos llegan a
+// 4.5:1 con letra blanca encima. Quien no está acá usa el gris.
+const COLORES = {
+  "Profeta Pablo Lay": "#b2470f",
+  "Profeta Miqueas Lay": "#1f5568",
+  "Pastora Karina Lay": "#7d3a5e",
+  "Pastora Cecilia Robledo": "#3f6335",
+  "Pastora Sofía Lay": "#6a5310",
+  "Pastora Candela Lay": "#54488a",
+};
+const GRIS = "#4a5754";
+
+const TRATAMIENTOS = /^(profeta|pastora?|ap[oó]stol|herman[oa])\s+/i;
+
+// "Pastora Karina Lay" → { nombre: "Karina", iniciales: "KL", color }
+export function datosPredicador(nombreCompleto) {
+  const palabras = (nombreCompleto || "").trim().replace(TRATAMIENTOS, "").split(/\s+/).filter(Boolean);
+  return {
+    nombre: palabras[0] || "",
+    iniciales: palabras
+      .slice(0, 2)
+      .map((p) => p[0].toUpperCase())
+      .join(""),
+    color: COLORES[nombreCompleto] || GRIS,
+  };
+}

@@ -4,10 +4,25 @@
 
 .page {
   min-height: 100vh;
-  background: #0c0805;
-  color: #e7d9c4;
+  background: #101816;
+  color: #f1f2ee;
   display: flex;
   flex-direction: column;
+}
+
+/* El panel es oscuro en los dos temas, así que sus zonas usan siempre las
+   variantes para fondo oscuro. No va en .page: alcanzaría también al modal
+   de notificaciones, que sí sigue el tema. */
+.topbar,
+.progressWrap,
+.syncLog,
+.content {
+  --accent: var(--copper-400);
+  --success: var(--success-on-dark);
+  --danger: var(--danger-on-dark);
+  --danger-contrast: #16211f;
+  --warning: var(--warning-on-dark);
+  --info: var(--info-on-dark);
 }
 
 .topbar {
@@ -16,8 +31,8 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-4) var(--container-padding);
-  border-bottom: 1px solid rgba(217, 125, 53, 0.16);
-  background: rgba(217, 125, 53, 0.03);
+  border-bottom: 1px solid rgba(255, 154, 92, 0.16);
+  background: rgba(255, 154, 92, 0.03);
   position: sticky;
   top: 0;
   z-index: var(--z-header);
@@ -60,7 +75,7 @@
   font-size: 0.62rem;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: rgba(217, 125, 53, 0.5);
+  color: #b9c4bf;
 }
 
 .stats {
@@ -79,14 +94,14 @@
   padding: 5px 12px;
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  color: rgba(231, 217, 196, 0.6);
+  color: #b9c4bf;
 }
 .stat svg {
   color: var(--copper-400);
   opacity: 0.8;
 }
 .stat strong {
-  color: #e7d9c4;
+  color: #f1f2ee;
   font-weight: 600;
 }
 
@@ -118,12 +133,12 @@
 }
 
 .tone-accent {
-  background: rgba(194, 97, 26, 0.14);
-  border-color: rgba(194, 97, 26, 0.35);
+  background: rgba(255, 154, 92, 0.14);
+  border-color: rgba(255, 154, 92, 0.35);
   color: var(--copper-400);
 }
 .tone-accent:hover:not(:disabled) {
-  background: rgba(194, 97, 26, 0.22);
+  background: rgba(255, 154, 92, 0.22);
 }
 
 .tone-warning {
@@ -165,7 +180,7 @@
   border-radius: var(--radius-sm);
   background: var(--danger-tint);
   border: 1px solid var(--danger-border);
-  color: rgba(226, 72, 61, 0.8);
+  color: var(--danger);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -175,12 +190,12 @@
 }
 .logout:hover {
   background: var(--danger);
-  color: #fff;
+  color: var(--danger-contrast);
 }
 
 .progressWrap {
   height: 2px;
-  background: rgba(194, 97, 26, 0.08);
+  background: rgba(255, 154, 92, 0.08);
   flex-shrink: 0;
 }
 .progressBar {
@@ -211,11 +226,11 @@
   line-height: 1.5;
 }
 .logTime {
-  color: rgba(217, 125, 53, 0.45);
+  color: #b9c4bf;
   flex-shrink: 0;
 }
 .logMsg {
-  color: rgba(231, 217, 196, 0.7);
+  color: #d5d9d1;
 }
 .logMsg.ok {
   color: var(--success);
@@ -245,7 +260,7 @@
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: rgba(217, 125, 53, 0.45);
+  color: #b9c4bf;
   pointer-events: none;
 }
 .searchInput {
@@ -254,18 +269,18 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-sm);
   padding: 0.6rem 0.9rem 0.6rem 40px;
-  color: #e7d9c4;
+  color: #f1f2ee;
   font-size: var(--text-sm);
   outline: none;
   box-sizing: border-box;
   transition: all var(--duration-base) var(--ease-out);
 }
 .searchInput::placeholder {
-  color: rgba(231, 217, 196, 0.35);
+  color: #a3b0ab;
 }
 .searchInput:focus {
-  border-color: rgba(194, 97, 26, 0.4);
-  box-shadow: 0 0 0 3px rgba(194, 97, 26, 0.12);
+  border-color: rgba(255, 154, 92, 0.4);
+  box-shadow: 0 0 0 3px rgba(255, 154, 92, 0.12);
 }
 
 .tableWrap {
@@ -287,7 +302,7 @@
   font-size: 0.64rem;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  color: rgba(217, 125, 53, 0.55);
+  color: #b9c4bf;
   background: rgba(255, 255, 255, 0.03);
   white-space: nowrap;
   cursor: pointer;
@@ -295,7 +310,7 @@
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 .table thead th:hover {
-  color: rgba(217, 125, 53, 0.9);
+  color: var(--copper-400);
 }
 .table thead th.sorted {
   color: var(--copper-400);
@@ -309,22 +324,22 @@
 .row td {
   padding: 12px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.045);
-  color: #cbb89e;
+  color: #d5d9d1;
   font-size: 0.86rem;
   vertical-align: middle;
   transition: background var(--duration-base) var(--ease-out);
 }
 .row:hover td {
-  background: rgba(194, 97, 26, 0.04);
+  background: rgba(255, 154, 92, 0.04);
 }
 .row.editing td {
-  background: rgba(194, 97, 26, 0.07);
+  background: rgba(255, 154, 92, 0.07);
 }
 
 .titleCell {
   font-family: var(--font-display);
   font-size: 0.95rem;
-  color: #e7d9c4;
+  color: #f1f2ee;
   font-weight: 600;
   max-width: 320px;
   overflow: hidden;
@@ -335,7 +350,7 @@
 .dateCell {
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  color: rgba(203, 184, 158, 0.65);
+  color: #b9c4bf;
   white-space: nowrap;
 }
 
@@ -348,10 +363,10 @@
 .rowInput {
   width: 100%;
   background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(194, 97, 26, 0.35);
+  border: 1px solid rgba(255, 154, 92, 0.35);
   border-radius: var(--radius-sm);
   padding: 0.4rem 0.6rem;
-  color: #e7d9c4;
+  color: #f1f2ee;
   font-size: 0.85rem;
   outline: none;
   box-sizing: border-box;
@@ -359,13 +374,13 @@
 }
 .rowInput:focus {
   border-color: var(--copper-400);
-  box-shadow: 0 0 0 3px rgba(194, 97, 26, 0.12);
+  box-shadow: 0 0 0 3px rgba(255, 154, 92, 0.12);
 }
 
 .emptyRow {
   text-align: center;
   padding: var(--space-10);
-  color: rgba(203, 184, 158, 0.4);
+  color: #a3b0ab;
   font-family: var(--font-mono);
   font-size: 0.8rem;
 }
@@ -377,7 +392,7 @@
   padding: var(--space-3) var(--space-1);
   font-family: var(--font-mono);
   font-size: 0.68rem;
-  color: rgba(203, 184, 158, 0.4);
+  color: #a3b0ab;
 }
 
 .pulse {

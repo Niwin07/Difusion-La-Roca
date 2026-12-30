@@ -1,47 +1,64 @@
 import { Route, Switch } from "wouter";
-import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
 import { AudioPlayerProvider } from "./context/AudioPlayerContext";
+import { PredicasProvider } from "./context/PredicasContext";
+import { CongresoProvider } from "./context/CongresoContext";
 import { AppShell } from "./components/layout/AppShell";
+import { Contenedor } from "./components/layout/Contenedor";
 import HomePage from "./pages/HomePage";
+import BuscarPage from "./pages/BuscarPage";
 import CongresoPage from "./pages/CongresoPage";
+import GuardadasPage from "./pages/GuardadasPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import AdminPage from "./pages/AdminPage";
 
-// El shell (header, watermark, reproductor global, toasts) es exclusivo
-// del sitio público — /admin es un contexto aparte con su propio layout
-// de dashboard, sin nav pública ni reproductor.
-function PublicLayout({ children }) {
+// El sitio público entero vive en una sola ruta: las secciones cambian
+// adentro y el reproductor queda montado, así el audio no se corta.
+function SitioPublico() {
   return (
-    <AudioPlayerProvider>
-      <AppShell>{children}</AppShell>
-    </AudioPlayerProvider>
+    <PredicasProvider>
+      <CongresoProvider>
+        <AudioPlayerProvider>
+          <AppShell>
+            <Switch>
+              <Route path="/">
+                <HomePage />
+              </Route>
+              <Route path="/buscar">
+                <Contenedor>
+                  <BuscarPage />
+                </Contenedor>
+              </Route>
+              <Route path="/congreso">
+                <CongresoPage />
+              </Route>
+              <Route path="/guardadas">
+                <Contenedor>
+                  <GuardadasPage />
+                </Contenedor>
+              </Route>
+              <Route>
+                <Contenedor>
+                  <NotFoundPage />
+                </Contenedor>
+              </Route>
+            </Switch>
+          </AppShell>
+        </AudioPlayerProvider>
+      </CongresoProvider>
+    </PredicasProvider>
   );
 }
 
+// /admin es un contexto aparte con su propio layout de dashboard, sin menú
+// público ni reproductor.
 export default function App() {
   return (
-    <ThemeProvider>
-      <ToastProvider>
-        <Switch>
-          <Route path="/admin" component={AdminPage} />
-          <Route path="/">
-            <PublicLayout>
-              <HomePage />
-            </PublicLayout>
-          </Route>
-          <Route path="/congreso">
-            <PublicLayout>
-              <CongresoPage />
-            </PublicLayout>
-          </Route>
-          <Route>
-            <PublicLayout>
-              <NotFoundPage />
-            </PublicLayout>
-          </Route>
-        </Switch>
-      </ToastProvider>
-    </ThemeProvider>
+    <ToastProvider>
+      <Switch>
+        <Route path="/admin" component={AdminPage} />
+        <Route component={SitioPublico} />
+      </Switch>
+    </ToastProvider>
   );
 }

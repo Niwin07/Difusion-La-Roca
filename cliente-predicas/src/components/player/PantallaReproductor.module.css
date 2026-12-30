@@ -1,0 +1,189 @@
+/* Cobre en los dos temas, como la prédica destacada del Inicio. */
+.pantalla {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--brand);
+  color: var(--on-brand);
+  /* Cerrada: a la altura de la barra chica y transparente. Baja y recién al
+     final se desvanece. */
+  transform: translateY(calc(100% - var(--alto-abajo, 0px)));
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: transform var(--mov) var(--curva), opacity 120ms linear 160ms;
+}
+.pantalla[data-abierta] {
+  transform: none;
+  opacity: 1;
+  transition: transform var(--mov) var(--curva), opacity 90ms linear;
+}
+@media (min-width: 1024px) {
+  .pantalla {
+    display: none;
+  }
+}
+
+.contenido {
+  min-height: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px))
+    calc(20px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
+}
+
+.volver {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  margin-left: -8px;
+  padding: 0 16px 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* El arco se achica en pantallas bajas para que entren los controles. */
+.arte {
+  flex: 1 1 304px;
+  min-height: 130px;
+  max-height: 340px;
+  display: flex;
+  justify-content: center;
+  margin: 8px 0 20px;
+}
+.arco {
+  width: min(300px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 150px 150px 24px 24px;
+  background: var(--brand-deep);
+}
+.aguila {
+  width: 190px;
+  max-width: 70%;
+  height: auto;
+  max-height: 100%;
+  animation: flotar 2.6s ease-in-out infinite alternate paused;
+}
+.aguila[data-flota] {
+  animation-play-state: running;
+}
+@keyframes flotar {
+  from {
+    transform: translateY(5px);
+  }
+  to {
+    transform: translateY(-9px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pantalla,
+  .pantalla[data-abierta] {
+    transition: none;
+  }
+  .aguila {
+    animation: none;
+  }
+}
+
+.textos {
+  text-align: center;
+  font-size: var(--letra-media);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.titulo {
+  margin-bottom: 4px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.progreso {
+  margin-top: 14px;
+}
+
+.error {
+  margin-top: 12px;
+  text-align: center;
+  font-size: var(--letra-base);
+  font-weight: 700;
+}
+
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px 0 16px;
+}
+.controles > button:nth-child(2) {
+  margin: 0 min(12px, 2vw);
+}
+
+.salto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  min-height: 84px;
+  padding: 8px;
+  border: 0;
+  border-radius: 42px;
+  background: var(--brand-deep);
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.acciones {
+  margin-top: auto;
+  justify-content: space-around;
+}
+
+.pantalla :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Letra muy agrandada: reproducir arriba y los saltos debajo, lado a lado. */
+@media (max-width: 19rem) {
+  .contenido {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .arte {
+    display: none;
+  }
+  .controles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: stretch;
+  }
+  .controles > button:nth-child(2) {
+    order: -1;
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin: 6px 0;
+  }
+  .salto {
+    min-width: 0;
+    padding: 8px 2px;
+  }
+}

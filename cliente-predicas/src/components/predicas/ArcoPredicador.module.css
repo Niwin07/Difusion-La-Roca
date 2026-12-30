@@ -1,0 +1,24 @@
+/* Tamaños en px a propósito: es un dibujo, no texto para leer. */
+.arco {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.chico {
+  width: 46px;
+  height: 54px;
+  border-radius: 23px 23px 9px 9px;
+  font-size: 17px;
+}
+
+.grande {
+  width: 74px;
+  height: 86px;
+  border-radius: 37px 37px 14px 14px;
+  font-size: 27px;
+}

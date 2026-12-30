@@ -7,8 +7,9 @@
 }
 
 html {
-  color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
+  /* Sin el recuadro azul que el teléfono pinta sobre lo que se toca. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -17,10 +18,9 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: var(--leading-normal);
   overflow-x: hidden;
-  transition: background var(--duration-slow) var(--ease-out), color var(--duration-base) var(--ease-out);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -39,6 +39,12 @@ select,
 textarea {
   font-family: inherit;
   color: inherit;
+}
+
+/* Mantener apretado un botón no tiene que seleccionar su texto. */
+[data-publico] :is(button, a) {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 a {
@@ -63,9 +69,24 @@ ol {
 /* Foco visible consistente en toda la app. Los componentes con foco
    propio (inputs con anillo de color, etc.) lo sobreescriben puntualmente. */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
+}
+
+/* Con el dedo o el mouse no se muestra: el foco que mueve la app (por ejemplo
+   a "Volver") dibujaba un recuadro que nadie pidió. Con teclado aparece
+   siempre. El modo lo marca utils/modoEntrada.js. */
+:root[data-entrada="toque"] [data-publico] :focus-visible {
+  outline: none !important;
+}
+
+/* Sitio público: lo que se toca se achica apenas. */
+[data-publico] :is(button, a) {
+  transition: transform var(--mov-corto) var(--curva);
+}
+[data-publico] :is(button, a):active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 /* Oculta visualmente pero mantiene accesible para lectores de pantalla. */
@@ -110,6 +131,9 @@ ol {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  [data-publico] :is(button, a):active:not(:disabled) {
+    transform: none;
   }
 }
 

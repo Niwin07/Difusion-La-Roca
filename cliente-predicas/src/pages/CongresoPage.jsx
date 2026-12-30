@@ -1,133 +1,117 @@
-import { useCongreso, DIAS_CONFIG } from "../hooks/useCongreso";
-import { useFavorites } from "../hooks/useFavorites";
-import { useShare } from "../hooks/useShare";
-import { useAudioPlayer } from "../context/AudioPlayerContext";
-import { BASE_URL } from "../api/client";
-import { getDriveId } from "../api/predicas";
-import { ArchDecor } from "../components/icons/ArchDecor";
-import { MessageGrid } from "../components/predicas/MessageGrid";
-import { MessageCard } from "../components/predicas/MessageCard";
-import { MessageCardSkeleton } from "../components/predicas/MessageCardSkeleton";
-import { EmptyState } from "../components/ui/EmptyState";
+import { useSearchParams } from "wouter";
+import { useCongreso } from "../context/CongresoContext";
+import { useEsEscritorio } from "../hooks/useEsEscritorio";
+import { usePrimeraVez } from "../hooks/usePrimeraVez";
+import { DIAS_CONGRESO } from "../utils/congreso";
+import { Escena } from "../components/congreso/Escena";
+import { FilaSesion } from "../components/congreso/FilaSesion";
+import { FilasCargando } from "../components/predicas/FilaPredica";
+import { ListaFilas } from "../components/predicas/ListaFilas";
 import { ErrorState } from "../components/ui/ErrorState";
-import { Badge } from "../components/ui/Badge";
 import styles from "./CongresoPage.module.css";
 
-export default function CongresoPage() {
-  const { cargando, error, diaActivo, setDiaActivo, sesiones, predicas, talleres, totalPredicas, totalTalleres, recargar } =
-    useCongreso();
-  const [favoritos, toggleFavorito] = useFavorites("favoritosCongreso");
-  const { predicaActual, reproduciendo, reproducir } = useAudioPlayer();
-  const compartir = useShare();
-
-  const renderSesion = (sesion, index) => (
-    <MessageCard
-      key={sesion.id}
-      style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
-      index={index + 1}
-      title={sesion.nombre}
-      predicador={sesion.predicador || "Congreso 2026"}
-      dateLabel={DIAS_CONFIG.find((d) => d.key === diaActivo)?.nombre}
-      tipo={sesion.tipo}
-      isPlaying={reproduciendo && predicaActual?.id === sesion.id}
-      isFavorite={favoritos.includes(sesion.id)}
-      onToggleFavorite={() => toggleFavorito(sesion.id)}
-      onShare={() => compartir({ titulo: sesion.nombre, predicador: sesion.predicador || "Congreso 2026", url: sesion.url })}
-      downloadHref={`${BASE_URL}/api/download/${getDriveId(sesion.url)}?name=${encodeURIComponent(sesion.nombre)}`}
-      onPlay={() =>
-        reproducir({
-          id: sesion.id,
-          titulo: sesion.nombre,
-          predicador: sesion.predicador || "Congreso 2026",
-          url_audio: sesion.url,
-        })
-      }
-    />
+function Titulo() {
+  return (
+    <div className={styles.nombre}>
+      <p>Congreso 2026</p>
+      <h1>
+        Saliendo <br />
+        de la Tumba
+      </h1>
+    </div>
   );
+}
+
+function Sesiones({ dia }) {
+  const { sesiones, cargando } = useCongreso({ pedir: false });
+  if (cargando && sesiones.length === 0) {
+    return (
+      <ul role="status" aria-label="Cargando">
+        <FilasCargando cuantas={3} />
+      </ul>
+    );
+  }
+  const delDia = sesiones.filter((sesion) => sesion.dia === dia);
+  if (delDia.length === 0) return <p className={styles.vacio}>Todavía no hay nada cargado para este día.</p>;
+  return (
+    <ListaFilas seccion="congreso">
+      {delDia.map((sesion) => (
+        <li key={sesion.id}>
+          <FilaSesion sesion={sesion} />
+        </li>
+      ))}
+    </ListaFilas>
+  );
+}
+
+// Celular: un día por vez, elegido con los botones. Va en la dirección
+// (/congreso?dia=viernes) para que Atrás y recargar lo conserven.
+function CongresoCelular({ aviso }) {
+  const [parametros, setParametros] = useSearchParams();
+  const pedido = parametros.get("dia");
+  const dia = DIAS_CONGRESO.some(({ clave }) => clave === pedido) ? pedido : DIAS_CONGRESO[0].clave;
 
   return (
     <>
-      <div className={styles.hero}>
-        <ArchDecor className={styles.arch} />
-        <span className={styles.badge}>Congreso Profético 2026</span>
-        <h1 className={styles.title}>
-          Saliendo <em>de la</em>
-          <br />
-          Tumba
-        </h1>
-        <p className={styles.location}>Ministerio La Roca · Ushuaia, Tierra del Fuego</p>
+      <div className={styles.portada}>
+        <Escena dia={dia} />
+        <Titulo />
       </div>
-
-      <div className={styles.stats}>
-        <div className={styles.stat}>
-          <div className={styles.statNum}>3</div>
-          <div className={styles.statLabel}>Días</div>
-        </div>
-        <div className={styles.stat}>
-          <div className={styles.statNum}>{cargando ? "—" : totalPredicas}</div>
-          <div className={styles.statLabel}>Prédicas</div>
-        </div>
-        <div className={styles.stat}>
-          <div className={styles.statNum}>{cargando ? "—" : totalTalleres}</div>
-          <div className={styles.statLabel}>Talleres</div>
-        </div>
-      </div>
-
-      <div className={styles.tabs} role="tablist" aria-label="Día del congreso">
-        {DIAS_CONFIG.map((dia) => {
-          const count = (sesiones[dia.key] || []).length;
-          const active = diaActivo === dia.key;
-          return (
+      <div className={styles.contenido}>
+        <div role="group" aria-label="Elegir día" className={styles.dias}>
+          {DIAS_CONGRESO.map(({ clave, nombre }) => (
             <button
-              key={dia.key}
-              role="tab"
-              aria-selected={active}
-              className={[styles.tab, active && styles.active].filter(Boolean).join(" ")}
-              onClick={() => setDiaActivo(dia.key)}
+              key={clave}
+              type="button"
+              className={styles.dia}
+              aria-pressed={clave === dia}
+              onClick={() => clave !== dia && setParametros({ dia: clave }, { replace: true })}
             >
-              <div className={styles.tabDay}>{dia.label}</div>
-              <div className={styles.tabName}>{dia.nombre}</div>
-              {!cargando && (
-                <div className={styles.tabCount}>{count > 0 ? `${count} ${count === 1 ? "sesión" : "sesiones"}` : "—"}</div>
-              )}
+              {nombre}
             </button>
-          );
-        })}
-      </div>
-
-      {cargando ? (
-        <MessageGrid>
-          {Array.from({ length: 4 }).map((_, i) => (
-            <MessageCardSkeleton key={i} />
           ))}
-        </MessageGrid>
-      ) : error ? (
-        <ErrorState title="No se pudo cargar el congreso" description={error} onRetry={recargar} />
-      ) : predicas.length === 0 && talleres.length === 0 ? (
-        <EmptyState title="Todavía no hay sesiones cargadas para este día" />
-      ) : (
-        <>
-          {predicas.length > 0 && (
-            <>
-              <div className={styles.sectionHead}>
-                <Badge tone="accent">{predicas.length === 1 ? "Prédica" : "Prédicas"}</Badge>
-                <span className={styles.sectionLine} />
-              </div>
-              <MessageGrid>{predicas.map(renderSesion)}</MessageGrid>
-            </>
-          )}
-
-          {talleres.length > 0 && (
-            <>
-              <div className={styles.sectionHead}>
-                <Badge tone="taller">Talleres ({talleres.length})</Badge>
-                <span className={styles.sectionLine} />
-              </div>
-              <MessageGrid>{talleres.map(renderSesion)}</MessageGrid>
-            </>
-          )}
-        </>
-      )}
+        </div>
+        {aviso ?? <Sesiones dia={dia} />}
+      </div>
     </>
   );
+}
+
+// Escritorio: los tres días juntos. Las escenas se animan una sola vez, al
+// entrar por primera vez.
+function CongresoEscritorio({ aviso }) {
+  const primera = usePrimeraVez("escenas");
+  return (
+    <div className={styles.escritorio}>
+      <div className={styles.portada}>
+        {DIAS_CONGRESO.map(({ clave }) => (
+          <div key={clave} className={styles.columna}>
+            <Escena dia={clave} columna desdeCerrada={primera} />
+          </div>
+        ))}
+        <Titulo />
+      </div>
+      {aviso ?? (
+        <div className={styles.columnas}>
+          {DIAS_CONGRESO.map(({ clave, nombre }) => (
+            <section key={clave} aria-labelledby={`dia-${clave}`}>
+              <h2 id={`dia-${clave}`} className={styles.tituloDia}>
+                {nombre}
+              </h2>
+              <Sesiones dia={clave} />
+            </section>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function CongresoPage() {
+  const { sesiones, error, recargar } = useCongreso();
+  const Vista = useEsEscritorio() ? CongresoEscritorio : CongresoCelular;
+  const aviso = error && sesiones.length === 0 && (
+    <ErrorState title="No se pudo cargar el congreso" description={error} onRetry={recargar} />
+  );
+  return <Vista aviso={aviso || undefined} />;
 }

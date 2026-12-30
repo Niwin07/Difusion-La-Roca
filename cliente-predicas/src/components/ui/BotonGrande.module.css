@@ -1,0 +1,31 @@
+/* Botones grandes del sitio público que no son "Escuchar". */
+.contorno,
+.lleno {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 8px 32px;
+  border: 2px solid var(--inverse-bg);
+  border-radius: 28px;
+  background: transparent;
+  color: var(--text-strong);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.contorno:hover,
+.lleno {
+  background: var(--inverse-bg);
+  color: var(--inverse-text);
+}
+
+@media (min-width: 1024px) {
+  .contorno,
+  .lleno {
+    min-height: 56px;
+  }
+}

@@ -32,30 +32,21 @@
 }
 
 .description {
-  font-size: var(--text-sm);
+  font-size: var(--letra-base);
   max-width: 40ch;
   line-height: var(--leading-normal);
 }
 
 /* --- skeleton --- */
 .skeleton {
-  background: linear-gradient(
-    100deg,
-    var(--surface-sunken) 30%,
-    var(--border) 50%,
-    var(--surface-sunken) 70%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
+  background: var(--border);
+  animation: latido 1.4s ease-in-out infinite alternate;
   border-radius: var(--radius-sm);
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: 150% 0;
-  }
-  100% {
-    background-position: -50% 0;
+@keyframes latido {
+  to {
+    opacity: 0.5;
   }
 }
 

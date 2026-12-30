@@ -1,4 +1,4 @@
-import { request, requestLista } from "./client";
+import { BASE_URL, request, requestLista } from "./client";
 
 export const getPredicas = () => requestLista("/api/predicas");
 
@@ -18,3 +18,7 @@ export const getDriveId = (url) => {
   if (matchId) return matchId[1];
   return null;
 };
+
+// Enlace de descarga; `nombre` es el que va a tener el archivo.
+export const urlDescarga = (url, nombre) =>
+  `${BASE_URL}/api/download/${getDriveId(url)}?name=${encodeURIComponent(nombre)}`;

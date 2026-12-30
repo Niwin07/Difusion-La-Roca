@@ -15,8 +15,8 @@
   ],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#120b04",
-  "background_color": "#120b04",
+  "theme_color": "#f1f2ee",
+  "background_color": "#f1f2ee",
   "orientation": "portrait",
   "screenshots": [
     {

@@ -1,4 +1,6 @@
 import { createContext, useContext, useRef, useState } from "react";
+import { esEscritorio } from "../hooks/useEsEscritorio";
+import { usePantallaReproductor } from "../hooks/usePantallaReproductor";
 
 const AudioPlayerContext = createContext(null);
 
@@ -13,12 +15,20 @@ export function AudioPlayerProvider({ children }) {
   const audioRef = useRef(null);
   const [predicaActual, setPredicaActual] = useState(null);
   const [reproduciendo, setReproduciendo] = useState(false);
+  // Al cerrar la barra con la X no se vuelve a ofrecer "Seguí donde dejaste"
+  // hasta la próxima vez que se abra la app.
+  const [ofrecerUltima, setOfrecerUltima] = useState(true);
+  // Se puede tocar reproducir y pausar antes de que carguen los datos: si lo
+  // último fue una pausa, la carga no tiene que hacerla sonar.
+  const pausaPedida = useRef(false);
+  const { abierta: pantallaAbierta, abrir: abrirPantalla, cerrar: cerrarPantalla } = usePantallaReproductor();
 
   // El navegador puede rechazar play() (autoplay bloqueado, pausa inmediata):
   // en ese caso el estado se toma del propio <audio>.
   const iniciar = () => {
     const audio = audioRef.current;
     if (!audio) return;
+    pausaPedida.current = false;
     audio.play().catch(() => {
       if (audioRef.current === audio) setReproduciendo(!audio.paused && !audio.error);
     });
@@ -30,12 +40,19 @@ export function AudioPlayerProvider({ children }) {
     if (audio.error) {
       // Reintento: al volver a cargar, AudioPlayer limpia el error, retoma
       // desde el progreso guardado y arranca solo.
+      pausaPedida.current = false;
       audio.load();
     } else if (audio.paused) {
       iniciar();
     } else {
+      pausaPedida.current = true;
       audio.pause();
     }
+  };
+
+  // Lo llama AudioPlayer cuando ya están los datos del audio.
+  const iniciarAlCargar = () => {
+    if (!pausaPedida.current) iniciar();
   };
 
   const reproducir = (predica) => {
@@ -43,18 +60,47 @@ export function AudioPlayerProvider({ children }) {
       alternar();
       return;
     }
+    pausaPedida.current = false;
     setReproduciendo(false);
-    setPredicaActual(predica);
+    setPredicaActual({ origen: "predicas", ...predica });
+  };
+
+  // Las filas, la prédica grande y la barra chica. En celular suena y abre la pantalla completa; si
+  // esa prédica ya está sonando, la abre sin pausarla. En escritorio alterna.
+  const escuchar = (predica) => {
+    const audio = audioRef.current;
+    const yaSuena = predicaActual?.id === predica.id && audio && !audio.paused && !audio.error;
+    if (esEscritorio()) {
+      reproducir(predica);
+      return;
+    }
+    if (!yaSuena) reproducir(predica);
+    abrirPantalla();
   };
 
   const cerrar = () => {
     setReproduciendo(false);
     setPredicaActual(null);
+    setOfrecerUltima(false);
   };
 
   return (
     <AudioPlayerContext.Provider
-      value={{ audioRef, predicaActual, reproduciendo, setReproduciendo, iniciar, alternar, reproducir, cerrar }}
+      value={{
+        audioRef,
+        predicaActual,
+        reproduciendo,
+        setReproduciendo,
+        iniciarAlCargar,
+        alternar,
+        reproducir,
+        escuchar,
+        cerrar,
+        ofrecerUltima,
+        pantallaAbierta,
+        abrirPantalla,
+        cerrarPantalla,
+      }}
     >
       {children}
     </AudioPlayerContext.Provider>

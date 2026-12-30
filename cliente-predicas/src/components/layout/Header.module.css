@@ -1,106 +1,150 @@
 .header {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-header);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: 0.85rem var(--container-padding);
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border);
+  gap: 36px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px)) 14px
+    calc(20px + env(safe-area-inset-left, 0px));
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  text-decoration: none;
+  gap: 10px;
+  min-height: 44px;
   color: var(--text-strong);
-  flex-shrink: 0;
-}
-
-.brandIcon {
-  width: 28px;
-  height: 28px;
-  color: var(--accent);
-}
-
-.brandText {
-  display: flex;
-  flex-direction: column;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.1;
+  text-decoration: none;
+}
+.brandIcon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  color: var(--copper-500);
+}
+@media (prefers-color-scheme: dark) {
+  .brandIcon {
+    color: #ffffff;
+  }
 }
 
-.brandName {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.15rem;
-}
-
-.brandSub {
-  font-family: var(--font-ui);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.nav {
-  display: flex;
-  gap: 2px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  padding: 4px;
+/* En celular el menú está abajo (BottomNav) y se busca desde su sección. */
+.nav,
+.buscador {
+  display: none;
 }
 
 .navBtn {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 0.5rem 1.1rem;
-  border-radius: var(--radius-full);
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  font-family: var(--font-ui);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  text-decoration: none;
-  transition: background var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out);
-}
-
-.navBtn:hover {
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 24px;
   color: var(--text-strong);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.navBtn:hover {
+  background: var(--accent-tint);
+}
+.navBtn[aria-current="page"] {
+  background: var(--inverse-bg);
+  color: var(--inverse-text);
 }
 
-.navBtn.active {
-  background: var(--accent);
-  color: var(--accent-contrast);
-  box-shadow: var(--shadow-accent);
+@media (max-width: 19rem) {
+  .header {
+    gap: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .brand {
+    gap: 6px;
+    font-size: 1.25rem;
+  }
+  .brandIcon {
+    width: 30px;
+    height: 30px;
+  }
 }
 
-.actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-shrink: 0;
-}
-
-@media (max-width: 640px) {
-  .brandSub {
+@media (max-width: 1023.98px) {
+  .soloEscritorio {
     display: none;
   }
-  .navBtn span {
-    display: none;
+}
+
+@media (min-width: 1024px) {
+  .header {
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    padding: 16px 48px;
+    background: var(--bg);
+  }
+  .brand {
+    font-size: 1.6875rem;
+  }
+  .brandIcon {
+    width: 46px;
+    height: 46px;
+  }
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .navBtn {
-    padding: 0.55rem;
+    padding: 0 clamp(12px, 1.4vw, 20px);
+  }
+  .buscador {
+    position: relative;
+    flex: 1 1 220px;
+    max-width: 360px;
+    display: flex;
+    margin-left: auto;
+  }
+  .buscador svg {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    margin-top: -11px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .buscador input {
+    flex: 1;
+    min-width: 120px;
+    min-height: 48px;
+    padding: 4px 12px 4px 48px;
+    border: 2px solid var(--border-strong);
+    border-right: 0;
+    border-radius: 24px 0 0 24px;
+    background: var(--surface);
+    color: var(--text-strong);
+    font-size: var(--letra-base);
+    appearance: none;
+  }
+  .buscador input::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+  }
+  .buscador input:focus {
+    border-color: var(--accent);
+  }
+  .buscador button {
+    padding: 4px 20px 4px 16px;
+    border: 0;
+    border-radius: 0 24px 24px 0;
+    background: var(--inverse-bg);
+    color: var(--inverse-text);
+    font-size: var(--letra-base);
+    font-weight: 700;
+    cursor: pointer;
   }
 }
