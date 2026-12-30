@@ -126,3 +126,20 @@
     display: none;
   }
 }
+
+/* Con la letra del sistema agrandada, dos renglones no alcanzan y el título
+   quedaba cortado. */
+@media (max-width: 1023.98px) {
+  .title {
+    -webkit-line-clamp: 6;
+  }
+}
+@media (max-width: 19rem) {
+  .card {
+    padding: var(--space-3);
+  }
+  .top,
+  .actions {
+    flex-wrap: wrap;
+  }
+}

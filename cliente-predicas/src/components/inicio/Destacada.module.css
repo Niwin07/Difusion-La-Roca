@@ -14,8 +14,8 @@
   position: absolute;
   right: -34px;
   top: 28px;
+  bottom: 0;
   width: 190px;
-  height: 300px;
   border-radius: 190px 190px 0 0;
   background: var(--brand-deep);
 }
@@ -109,7 +109,12 @@
     padding-top: 0;
   }
   .titulo {
-    font-size: 1.75rem;
+    font-size: min(1.75rem, 12vw);
+  }
+  .escuchar {
+    gap: 8px;
+    padding: 8px;
+    font-size: min(1.3125rem, 11vw);
   }
 }
 
@@ -125,9 +130,7 @@
     left: 50%;
     right: auto;
     top: 88px;
-    bottom: 0;
     width: 380px;
-    height: auto;
     margin-left: -190px;
     border-radius: 190px 190px 0 0;
   }
@@ -149,7 +152,7 @@
     font-size: var(--letra-titulo);
   }
   .titulo {
-    font-size: 3.125rem;
+    font-size: clamp(2.25rem, 3.5vw, 3.125rem);
     line-height: 1;
     letter-spacing: -0.03em;
   }

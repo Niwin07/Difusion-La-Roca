@@ -71,3 +71,16 @@
   border-color: var(--accent);
   color: var(--accent-contrast);
 }
+
+/* Letra muy agrandada: que los filtros se lean enteros. */
+@media (max-width: 19rem) {
+  .bar {
+    padding: 10px;
+  }
+  .bar .select {
+    flex-basis: 100%;
+    padding-left: 4px;
+    padding-right: 0;
+    font-size: min(var(--text-base), 7vw);
+  }
+}

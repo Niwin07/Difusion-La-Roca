@@ -60,6 +60,12 @@
   .fila > :first-child {
     display: none;
   }
+  .fila {
+    gap: 8px;
+  }
+  .principal {
+    font-size: min(var(--letra-media), 9.5vw);
+  }
 }
 
 @media (min-width: 1024px) {

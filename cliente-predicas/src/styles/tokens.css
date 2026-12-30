@@ -22,7 +22,7 @@
   --accent-hover: var(--copper-600);
   --accent-active: #7e2f06;
   --accent-contrast: #ffffff;
-  --accent-tint: rgba(178, 71, 15, 0.08);
+  --accent-tint: rgba(178, 71, 15, 0.04);
   --accent-tint-strong: rgba(178, 71, 15, 0.18);
   --accent-ring: rgba(178, 71, 15, 0.35);
 

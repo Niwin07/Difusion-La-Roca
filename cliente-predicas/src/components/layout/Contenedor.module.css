@@ -4,3 +4,11 @@
   margin: 0 auto;
   padding: var(--space-8) var(--container-padding) var(--space-10);
 }
+
+/* Letra muy agrandada: menos margen, más lugar para el texto. */
+@media (max-width: 19rem) {
+  .contenedor {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}
