@@ -2,6 +2,7 @@ import { Route, Switch } from "wouter";
 import { ToastProvider } from "./context/ToastContext";
 import { AudioPlayerProvider } from "./context/AudioPlayerContext";
 import { PredicasProvider } from "./context/PredicasContext";
+import { CongresoProvider } from "./context/CongresoContext";
 import { AppShell } from "./components/layout/AppShell";
 import { Contenedor } from "./components/layout/Contenedor";
 import HomePage from "./pages/HomePage";
@@ -15,30 +16,30 @@ import AdminPage from "./pages/AdminPage";
 function SitioPublico() {
   return (
     <PredicasProvider>
-      <AudioPlayerProvider>
-        <AppShell>
-          <Switch>
-            <Route path="/">
-              <HomePage />
-            </Route>
-            <Route path="/buscar">
-              <Contenedor>
-                <BuscarPage />
-              </Contenedor>
-            </Route>
-            <Route path="/congreso">
-              <Contenedor>
+      <CongresoProvider>
+        <AudioPlayerProvider>
+          <AppShell>
+            <Switch>
+              <Route path="/">
+                <HomePage />
+              </Route>
+              <Route path="/buscar">
+                <Contenedor>
+                  <BuscarPage />
+                </Contenedor>
+              </Route>
+              <Route path="/congreso">
                 <CongresoPage />
-              </Contenedor>
-            </Route>
-            <Route>
-              <Contenedor>
-                <NotFoundPage />
-              </Contenedor>
-            </Route>
-          </Switch>
-        </AppShell>
-      </AudioPlayerProvider>
+              </Route>
+              <Route>
+                <Contenedor>
+                  <NotFoundPage />
+                </Contenedor>
+              </Route>
+            </Switch>
+          </AppShell>
+        </AudioPlayerProvider>
+      </CongresoProvider>
     </PredicasProvider>
   );
 }

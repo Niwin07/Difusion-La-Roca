@@ -1,0 +1,70 @@
+.fila {
+  width: 100%;
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+.textos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.predica,
+.taller {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.taller {
+  color: var(--petroleo);
+}
+.titulo {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.quien {
+  font-size: var(--letra-base);
+  color: var(--text-muted);
+}
+
+.circulo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent);
+}
+.fila:hover .circulo {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+@media (max-width: 19rem) {
+  .titulo {
+    font-size: min(1.25rem, 9.5vw);
+  }
+}
+
+@media (min-width: 1024px) {
+  .fila {
+    min-height: 100px;
+  }
+}

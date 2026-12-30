@@ -1,0 +1,107 @@
+/* Los tres estados de la maqueta. */
+.escena {
+  --cielo: #0c1312;
+  --roca: #1c2926;
+  --hueco: #131c1a;
+  --luz: 0;
+  --rueda: 0px;
+  --giro: 0deg;
+  --aguila: 0;
+  --sube: 200px;
+  --escala: 0.3;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--cielo);
+  transition: background-color 0.7s ease;
+}
+.escena[data-dia="viernes"] {
+  --cielo: #3b1d0d;
+  --roca: #24322f;
+  --hueco: #8a3a10;
+  --luz: 0.3;
+  --rueda: 88px;
+  --giro: 46deg;
+  --sube: 180px;
+  --escala: 0.45;
+}
+.escena[data-dia="sabado"] {
+  --cielo: #b2470f;
+  --roca: #7c2d06;
+  --hueco: #ffd9b0;
+  --luz: 0.85;
+  --rueda: 176px;
+  --giro: 92deg;
+  --aguila: 1;
+}
+
+.escena > svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 400px;
+  overflow: visible;
+}
+.columna > svg {
+  height: 345px;
+}
+
+.roca {
+  fill: var(--roca);
+  transition: fill 0.7s ease;
+}
+.hueco {
+  fill: var(--hueco);
+  transition: fill 0.7s ease;
+}
+.luz {
+  fill: #ffd9b0;
+  opacity: var(--luz);
+  transition: opacity 0.7s ease;
+}
+.piedra {
+  transform: translateX(var(--rueda)) rotate(var(--giro));
+  transform-origin: 0 0;
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.grieta {
+  fill: none;
+  stroke: #43504c;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Ocupa toda la escena para que el águila salga siempre del centro, sea cual
+   sea el ancho. */
+.vuelo {
+  --tamano: min(116px, 30vw);
+  --margen: 16px;
+  --arriba: 22px;
+  --al-centro: calc(var(--margen) + var(--tamano) / 2);
+  position: absolute;
+  inset: 0;
+  color: #ffffff;
+  opacity: var(--aguila);
+  transform: translate(calc(-50% + var(--al-centro)), var(--sube)) scale(var(--escala));
+  transform-origin: calc(100% - var(--al-centro)) calc(var(--arriba) + var(--tamano) / 2);
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0.7s ease;
+}
+.columna .vuelo {
+  --tamano: clamp(116px, 11.7vw, 168px);
+  --margen: 36px;
+  --arriba: 20px;
+}
+.escena[data-dia="sabado"] .vuelo {
+  transform: none;
+}
+.aguila {
+  position: absolute;
+  right: var(--margen);
+  top: calc(var(--arriba) + env(safe-area-inset-top, 0px));
+  width: var(--tamano);
+  height: var(--tamano);
+}
+.columna .aguila {
+  top: var(--arriba);
+}
