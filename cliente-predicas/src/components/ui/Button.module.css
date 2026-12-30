@@ -5,12 +5,12 @@
   gap: var(--space-2);
   font-family: var(--font-ui);
   font-weight: 600;
-  font-size: var(--text-sm);
+  font-size: var(--letra-min);
   letter-spacing: 0.2px;
   border-radius: var(--radius-sm);
   border: 1.5px solid transparent;
   padding: 0.6rem 1.1rem;
-  min-height: 42px;
+  min-height: 44px;
   cursor: pointer;
   white-space: nowrap;
   text-decoration: none;

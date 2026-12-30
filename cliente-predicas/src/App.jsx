@@ -5,6 +5,7 @@ import { AudioPlayerProvider } from "./context/AudioPlayerContext";
 import { PredicasProvider } from "./context/PredicasContext";
 import { AppShell } from "./components/layout/AppShell";
 import { Contenedor } from "./components/layout/Contenedor";
+import HomePage from "./pages/HomePage";
 import BuscarPage from "./pages/BuscarPage";
 import CongresoPage from "./pages/CongresoPage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -19,9 +20,7 @@ function SitioPublico() {
         <AppShell>
           <Switch>
             <Route path="/">
-              <Contenedor>
-                <BuscarPage />
-              </Contenedor>
+              <HomePage />
             </Route>
             <Route path="/buscar">
               <Contenedor>

@@ -32,7 +32,7 @@
 }
 
 .description {
-  font-size: var(--text-sm);
+  font-size: var(--letra-base);
   max-width: 40ch;
   line-height: var(--leading-normal);
 }
