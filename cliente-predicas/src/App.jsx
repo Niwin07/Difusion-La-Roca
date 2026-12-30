@@ -2,44 +2,53 @@ import { Route, Switch } from "wouter";
 import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
 import { AudioPlayerProvider } from "./context/AudioPlayerContext";
+import { PredicasProvider } from "./context/PredicasContext";
 import { AppShell } from "./components/layout/AppShell";
+import { Contenedor } from "./components/layout/Contenedor";
 import HomePage from "./pages/HomePage";
 import CongresoPage from "./pages/CongresoPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import AdminPage from "./pages/AdminPage";
 
-// El shell (header, watermark, reproductor global, toasts) es exclusivo
-// del sitio público — /admin es un contexto aparte con su propio layout
-// de dashboard, sin nav pública ni reproductor.
-function PublicLayout({ children }) {
+// El sitio público entero vive en una sola ruta: las secciones cambian
+// adentro y el reproductor queda montado, así el audio no se corta.
+function SitioPublico() {
   return (
-    <AudioPlayerProvider>
-      <AppShell>{children}</AppShell>
-    </AudioPlayerProvider>
+    <PredicasProvider>
+      <AudioPlayerProvider>
+        <AppShell>
+          <Switch>
+            <Route path="/">
+              <Contenedor>
+                <HomePage />
+              </Contenedor>
+            </Route>
+            <Route path="/congreso">
+              <Contenedor>
+                <CongresoPage />
+              </Contenedor>
+            </Route>
+            <Route>
+              <Contenedor>
+                <NotFoundPage />
+              </Contenedor>
+            </Route>
+          </Switch>
+        </AppShell>
+      </AudioPlayerProvider>
+    </PredicasProvider>
   );
 }
 
+// /admin es un contexto aparte con su propio layout de dashboard, sin menú
+// público ni reproductor.
 export default function App() {
   return (
     <ThemeProvider>
       <ToastProvider>
         <Switch>
           <Route path="/admin" component={AdminPage} />
-          <Route path="/">
-            <PublicLayout>
-              <HomePage />
-            </PublicLayout>
-          </Route>
-          <Route path="/congreso">
-            <PublicLayout>
-              <CongresoPage />
-            </PublicLayout>
-          </Route>
-          <Route>
-            <PublicLayout>
-              <NotFoundPage />
-            </PublicLayout>
-          </Route>
+          <Route component={SitioPublico} />
         </Switch>
       </ToastProvider>
     </ThemeProvider>

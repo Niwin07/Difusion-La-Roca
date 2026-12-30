@@ -39,7 +39,7 @@ export default function HomePage() {
   } = usePredicas();
 
   const [favoritos, toggleFavorito] = useFavorites("favoritos");
-  const { predicaActual, reproduciendo, reproducir } = useAudioPlayer();
+  const { predicaActual, reproduciendo, escucharOPausar } = useAudioPlayer();
   const compartir = useShare();
   const { permiso, activando, activar } = usePushPermission();
 
@@ -145,7 +145,7 @@ export default function HomePage() {
                   onToggleFavorite={() => toggleFavorito(predica.id)}
                   onShare={() => compartir({ titulo: predica.titulo, predicador: predica.predicador, url: predica.url_audio })}
                   downloadHref={`${BASE_URL}/api/download/${getDriveId(predica.url_audio)}?name=${encodeURIComponent(predica.titulo)}`}
-                  onPlay={() => reproducir(predica)}
+                  onPlay={() => escucharOPausar(predica)}
                 />
               ))}
             </MessageGrid>

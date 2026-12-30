@@ -17,7 +17,7 @@ export default function CongresoPage() {
   const { cargando, error, diaActivo, setDiaActivo, sesiones, predicas, talleres, totalPredicas, totalTalleres, recargar } =
     useCongreso();
   const [favoritos, toggleFavorito] = useFavorites("favoritosCongreso");
-  const { predicaActual, reproduciendo, reproducir } = useAudioPlayer();
+  const { predicaActual, reproduciendo, escucharOPausar } = useAudioPlayer();
   const compartir = useShare();
 
   const renderSesion = (sesion, index) => (
@@ -35,8 +35,10 @@ export default function CongresoPage() {
       onShare={() => compartir({ titulo: sesion.nombre, predicador: sesion.predicador || "Congreso 2026", url: sesion.url })}
       downloadHref={`${BASE_URL}/api/download/${getDriveId(sesion.url)}?name=${encodeURIComponent(sesion.nombre)}`}
       onPlay={() =>
-        reproducir({
+        escucharOPausar({
           id: sesion.id,
+          origen: "congreso",
+          detalle: `Congreso 2026, ${DIAS_CONFIG.find((d) => d.key === diaActivo)?.nombre.toLowerCase()}`,
           titulo: sesion.nombre,
           predicador: sesion.predicador || "Congreso 2026",
           url_audio: sesion.url,

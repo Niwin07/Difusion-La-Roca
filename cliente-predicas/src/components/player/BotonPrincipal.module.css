@@ -1,0 +1,61 @@
+.boton {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--player-play-bg);
+  color: var(--player-play-icon);
+  cursor: pointer;
+}
+
+.chico {
+  width: 56px;
+  height: 56px;
+}
+.chico svg {
+  width: 24px;
+  height: 24px;
+}
+
+.mediano {
+  width: 68px;
+  height: 68px;
+}
+.mediano svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* Sobre el cobre de la pantalla completa: igual en los dos temas. */
+.grande {
+  width: 104px;
+  height: 104px;
+  background: #ffffff;
+  color: var(--brand);
+}
+.grande svg {
+  width: 44px;
+  height: 44px;
+}
+
+.boton:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 6px;
+  border-radius: 50%;
+}
+
+.cargando::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  animation: spin 0.9s linear infinite;
+  /* El anillo nunca se queda con el toque. */
+  pointer-events: none;
+}

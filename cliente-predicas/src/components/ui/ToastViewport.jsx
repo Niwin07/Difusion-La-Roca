@@ -4,12 +4,13 @@ import styles from "./Toast.module.css";
 
 const ICONS = { success: CheckCircle2, error: AlertCircle, info: Info };
 
-export function ToastViewport() {
+// `arriba`: con la pantalla completa abierta, abajo están los controles.
+export function ToastViewport({ arriba = false }) {
   const { toasts, dismiss } = useToastStack();
   if (toasts.length === 0) return null;
 
   return (
-    <div className={styles.viewport} role="region" aria-label="Notificaciones">
+    <div className={[styles.viewport, arriba && styles.arriba].filter(Boolean).join(" ")} role="region" aria-label="Notificaciones">
       {toasts.map((toast) => {
         const Icon = ICONS[toast.type] || Info;
         return (
@@ -19,7 +20,7 @@ export function ToastViewport() {
             </span>
             <span>{toast.message}</span>
             <button className={styles.dismiss} onClick={() => dismiss(toast.id)} aria-label="Descartar">
-              <X size={14} />
+              <X size={20} aria-hidden="true" />
             </button>
           </div>
         );

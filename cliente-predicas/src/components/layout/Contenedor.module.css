@@ -1,0 +1,6 @@
+.contenedor {
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--container-padding) var(--space-10);
+}

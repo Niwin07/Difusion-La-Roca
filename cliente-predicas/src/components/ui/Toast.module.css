@@ -1,6 +1,6 @@
 .viewport {
   position: fixed;
-  bottom: var(--space-6);
+  bottom: calc(var(--space-4) + var(--alto-abajo, 0px));
   right: var(--space-6);
   z-index: var(--z-toast);
   display: flex;
@@ -13,23 +13,29 @@
   .viewport {
     right: var(--space-4);
     left: var(--space-4);
-    bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--space-3) + var(--alto-abajo, env(safe-area-inset-bottom, 0px)));
     max-width: none;
   }
+}
+
+.viewport.arriba {
+  top: calc(76px + env(safe-area-inset-top, 0px));
+  bottom: auto;
 }
 
 .toast {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 0.85rem 1.1rem;
+  padding: 0.6rem 0.4rem 0.6rem 1.1rem;
   border-radius: var(--radius-md);
   background: var(--surface-solid);
   border: 1.5px solid var(--border);
   box-shadow: var(--shadow-lg);
   font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 500;
+  font-size: var(--letra-base);
+  line-height: 1.35;
+  font-weight: 600;
   color: var(--text-strong);
   animation: slideIn var(--duration-slow) var(--ease-out);
 }
@@ -54,10 +60,13 @@
   flex-shrink: 0;
   background: none;
   border: none;
-  color: var(--text-faint);
+  color: var(--text-muted);
   cursor: pointer;
   display: flex;
-  padding: 2px;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
 }
 .dismiss:hover {
   color: var(--text);
