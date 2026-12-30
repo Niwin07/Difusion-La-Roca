@@ -1,67 +1,104 @@
 /* ===================================================================
    DESIGN TOKENS — fuente única de verdad para todo el frontend.
-   Identidad: editorial cálido (cobre/terracota/crema), pensado para una
-   librería de mensajes en audio — cercano a un producto de podcasts/medios,
-   no a un sitio institucional estático.
+   Identidad: cobre sobre piedra clara, letra grande y muy legible. El
+   público escucha sobre todo desde el celular y mucha es gente grande:
+   todo texto tiene que llegar a 4.5:1 sobre su fondo, en los dos temas.
    =================================================================== */
 
 :root {
-  /* ---------- Marca / acento ---------- */
-  --copper-50: #fdf3e9;
-  --copper-200: #e8c9a3;
-  --copper-400: #d97d35;
-  --copper-500: #c2611a;
-  --copper-600: #9c4c12;
-  --copper-900: #3a1f0a;
+  color-scheme: light;
 
+  /* ---------- Marca (iguales en los dos temas) ---------- */
+  --copper-400: #ff9a5c;
+  --copper-500: #b2470f;
+  --copper-600: #9a3a09;
+
+  --brand: var(--copper-500);
+  --brand-deep: var(--copper-600);
+  --on-brand: #ffffff;
+
+  /* ---------- Acento ---------- */
   --accent: var(--copper-500);
-  --accent-hover: var(--copper-400);
-  --accent-active: var(--copper-600);
+  --accent-hover: var(--copper-600);
+  --accent-active: #7e2f06;
   --accent-contrast: #ffffff;
-  --accent-tint: rgba(194, 97, 26, 0.1);
-  --accent-tint-strong: rgba(194, 97, 26, 0.18);
-  --accent-ring: rgba(194, 97, 26, 0.35);
+  --accent-tint: rgba(178, 71, 15, 0.08);
+  --accent-tint-strong: rgba(178, 71, 15, 0.18);
+  --accent-ring: rgba(178, 71, 15, 0.35);
 
   /* ---------- Superficies (tema claro por default) ---------- */
-  --bg: #f7f1e6;
-  --bg-subtle: #efe3d1;
-  --surface: rgba(255, 251, 244, 0.92);
-  --surface-solid: #fffbf4;
-  --surface-sunken: rgba(0, 0, 0, 0.03);
-  --border: rgba(154, 98, 41, 0.18);
-  --border-strong: rgba(154, 98, 41, 0.32);
-  --overlay-scrim: rgba(30, 16, 6, 0.55);
+  --bg: #f1f2ee;
+  --bg-subtle: #e6e9e2;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --surface-sunken: rgba(22, 33, 31, 0.04);
+  --border: #d5d9d1;
+  --border-strong: #7c8783;
+  --overlay-scrim: rgba(16, 24, 22, 0.55);
+
+  /* Botones y bordes que van al revés del fondo de la página. */
+  --inverse-bg: #16211f;
+  --inverse-text: #ffffff;
+
+  /* ---------- Reproductor (barra) ---------- */
+  --player-bg: #16211f;
+  --player-btn: #2b3a37;
+  --player-text: #ffffff;
+  --player-muted: #c9d1cd;
+  --player-play-bg: #ffffff;
+  --player-play-icon: var(--copper-500);
+  --player-range: #f08a4b;
 
   /* ---------- Texto ---------- */
-  --text-strong: #2c1808;
-  --text: #4a3018;
-  --text-muted: #8a6a4a;
-  --text-faint: #b6997c;
+  --text-strong: #16211f;
+  --text: #16211f;
+  --text-muted: #4a5754;
+  --text-faint: #5a6764;
   --text-on-accent: #ffffff;
 
   /* ---------- Semánticos ---------- */
-  --success: #1a9c6e;
+  /* Variantes para fondos oscuros: las usan el tema oscuro y el panel de
+     administración, que es oscuro siempre. */
+  --success-on-dark: #5fd3a4;
+  --danger-on-dark: #ff9a90;
+  --warning-on-dark: #f2bc57;
+  --info-on-dark: #8dbbf5;
+  --taller-on-dark: #c0aefa;
+
+  --success: #136f4e;
   --success-tint: rgba(26, 156, 110, 0.12);
   --success-border: rgba(26, 156, 110, 0.35);
-  --danger: #e2483d;
+  --danger: #b3261e;
+  --danger-contrast: #ffffff;
   --danger-tint: rgba(226, 72, 61, 0.1);
   --danger-border: rgba(226, 72, 61, 0.32);
-  --warning: #d1890a;
+  --warning: #7a5200;
   --warning-tint: rgba(209, 137, 10, 0.12);
   --warning-border: rgba(209, 137, 10, 0.32);
-  --info: #3b7dd1;
+  --info: #1f5fa8;
   --info-tint: rgba(59, 125, 209, 0.12);
   --info-border: rgba(59, 125, 209, 0.32);
-  --taller: #7256c9;
+  --taller: #5f45b5;
   --taller-tint: rgba(114, 86, 201, 0.12);
   --taller-border: rgba(114, 86, 201, 0.32);
 
   /* ---------- Tipografía ---------- */
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-ui: "Syne", sans-serif;
-  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Una sola familia. Los cuatro nombres se mantienen porque los usan todos
+     los componentes, también los del panel. */
+  --font-body: "Atkinson Hyperlegible Next", Arial, system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --font-ui: var(--font-body);
+  --font-mono: var(--font-body);
 
+  /* Escala del rediseño: arranca en 15 px y va en rem, para que crezca con la
+     letra que la persona eligió en su teléfono. */
+  --letra-min: 0.9375rem;
+  --letra-base: 1.0625rem;
+  --letra-media: 1.1875rem;
+  --letra-titulo: 1.4375rem;
+
+  /* Escala anterior. Buscar, Congreso y el panel la siguen usando hasta la
+     etapa 2: no usar en componentes nuevos. */
   --text-xs: 0.75rem;
   --text-sm: 0.8125rem;
   --text-base: 0.9375rem;
@@ -97,11 +134,11 @@
   --radius-full: 999px;
 
   /* ---------- Sombras (elevación) ---------- */
-  --shadow-xs: 0 1px 2px rgba(58, 31, 10, 0.06);
-  --shadow-sm: 0 2px 8px rgba(58, 31, 10, 0.08);
-  --shadow-md: 0 8px 24px rgba(58, 31, 10, 0.12);
-  --shadow-lg: 0 20px 48px rgba(58, 31, 10, 0.18);
-  --shadow-accent: 0 8px 24px rgba(194, 97, 26, 0.28);
+  --shadow-xs: 0 1px 2px rgba(22, 33, 31, 0.06);
+  --shadow-sm: 0 2px 8px rgba(22, 33, 31, 0.08);
+  --shadow-md: 0 8px 24px rgba(22, 33, 31, 0.12);
+  --shadow-lg: 0 20px 48px rgba(22, 33, 31, 0.18);
+  --shadow-accent: 0 8px 24px rgba(178, 71, 15, 0.22);
 
   /* ---------- Movimiento ---------- */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -123,33 +160,52 @@
 
 /* ---------- Tema oscuro ---------- */
 :root[data-theme="dark"] {
-  --bg: #150d05;
-  --bg-subtle: #1d1309;
-  --surface: rgba(31, 20, 10, 0.85);
-  --surface-solid: #201408;
+  color-scheme: dark;
+
+  --bg: #101816;
+  --bg-subtle: #1a2421;
+  --surface: #24322f;
+  --surface-solid: #24322f;
   --surface-sunken: rgba(0, 0, 0, 0.22);
-  --border: rgba(217, 125, 53, 0.2);
-  --border-strong: rgba(217, 125, 53, 0.35);
+  --border: #2f3f3b;
+  --border-strong: #7c8783;
   --overlay-scrim: rgba(0, 0, 0, 0.7);
 
-  --text-strong: #f7ead6;
-  --text: #e3c8a8;
-  --text-muted: #b08a63;
-  --text-faint: #7c5c3c;
+  --inverse-bg: #f1f2ee;
+  --inverse-text: #16211f;
 
+  --player-bg: #24322f;
+  --player-btn: #3a4c48;
+  --player-play-bg: #3a4c48;
+  --player-play-icon: var(--copper-400);
+
+  --text-strong: #f1f2ee;
+  --text: #f1f2ee;
+  --text-muted: #b9c4bf;
+  --text-faint: #a3b0ab;
+
+  /* El naranja claro con letra blanca no se lee (2:1): lleva letra oscura. */
   --accent: var(--copper-400);
-  --accent-hover: #e8943f;
-  --accent-active: var(--copper-500);
-  --accent-tint: rgba(217, 125, 53, 0.14);
-  --accent-tint-strong: rgba(217, 125, 53, 0.22);
-  --accent-ring: rgba(217, 125, 53, 0.4);
+  --accent-hover: #ffb486;
+  --accent-active: #f08a4b;
+  --accent-contrast: #16211f;
+  --accent-tint: rgba(255, 154, 92, 0.1);
+  --accent-tint-strong: rgba(255, 154, 92, 0.22);
+  --accent-ring: rgba(255, 154, 92, 0.4);
+
+  --success: var(--success-on-dark);
+  --danger: var(--danger-on-dark);
+  --danger-contrast: #16211f;
+  --warning: var(--warning-on-dark);
+  --info: var(--info-on-dark);
+  --taller: var(--taller-on-dark);
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.6);
-  --shadow-accent: 0 8px 24px rgba(217, 125, 53, 0.25);
+  --shadow-accent: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
 /* Breakpoints de referencia (documentados, no hay custom media en CSS
-   plano): 480 mobile chico · 768 tablet · 1024 laptop · 1280 desktop. */
+   plano). El rediseño tiene uno solo: 1024, de celular a escritorio. */

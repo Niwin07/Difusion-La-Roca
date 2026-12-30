@@ -49,10 +49,10 @@
 .active {
   background: var(--danger);
   border-color: var(--danger);
-  color: #fff;
+  color: var(--danger-contrast);
 }
 .active:hover:not(:disabled) {
   background: var(--danger);
-  color: #fff;
+  color: var(--danger-contrast);
   opacity: 0.9;
 }

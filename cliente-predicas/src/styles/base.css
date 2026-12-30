@@ -7,7 +7,6 @@
 }
 
 html {
-  color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -17,7 +16,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: var(--leading-normal);
   overflow-x: hidden;
   transition: background var(--duration-slow) var(--ease-out), color var(--duration-base) var(--ease-out);
@@ -63,7 +62,7 @@ ol {
 /* Foco visible consistente en toda la app. Los componentes con foco
    propio (inputs con anillo de color, etc.) lo sobreescriben puntualmente. */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
 }

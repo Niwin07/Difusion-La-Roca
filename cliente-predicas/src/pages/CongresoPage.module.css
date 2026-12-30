@@ -1,12 +1,12 @@
 .hero {
   position: relative;
-  background: linear-gradient(160deg, #2a1205 0%, #1a0a00 55%, #140f24 100%);
+  background: linear-gradient(160deg, #24322f 0%, #16211f 60%, #101816 100%);
   border-radius: var(--radius-xl);
   padding: var(--space-10) var(--space-6);
   text-align: center;
   overflow: hidden;
   margin-bottom: var(--space-6);
-  border: 1px solid rgba(194, 97, 26, 0.25);
+  border: 1px solid rgba(255, 154, 92, 0.25);
 }
 
 .arch {
@@ -36,7 +36,7 @@
   font-family: var(--font-display);
   font-size: clamp(2rem, 6vw, 2.75rem);
   font-weight: 400;
-  color: #f3e6d4;
+  color: #f1f2ee;
   line-height: 1.15;
   margin: 0 0 var(--space-2);
 }
@@ -48,7 +48,7 @@
 
 .location {
   font-size: var(--text-sm);
-  color: rgba(243, 230, 212, 0.55);
+  color: #c9d1cd;
   letter-spacing: 0.4px;
 }
 
@@ -126,7 +126,7 @@
   margin-bottom: 2px;
 }
 .tab.active .tabDay {
-  color: rgba(255, 255, 255, 0.75);
+  color: #fff;
 }
 
 .tabName {
@@ -144,7 +144,7 @@
   margin-top: 2px;
 }
 .tab.active .tabCount {
-  color: rgba(255, 255, 255, 0.65);
+  color: #fff;
 }
 
 .sectionHead {
