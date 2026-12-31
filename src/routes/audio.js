@@ -2,14 +2,14 @@ const { pipeline } = require("node:stream/promises");
 const { Router } = require("express");
 const { getDrive } = require("../config/googleDrive");
 const { ApiError } = require("../middleware/errorHandler");
+const { obtenerAudio, exigirAudio, errorDeArchivo } = require("../services/archivosPermitidos");
 
 const router = Router();
 
 // IDs de Google Drive: alfanuméricos + "-"/"_", en la práctica entre ~10 y
-// ~100 caracteres. No filtra qué archivo específico se puede pedir (ver
-// nota en el informe final sobre reforzar esto contra la tabla `predicas`
-// si hace falta), pero sí descarta de entrada cualquier cosa que no tenga
-// forma de ID real antes de gastar una llamada a la API de Drive.
+// ~100 caracteres. Descarta de entrada lo que no tiene forma de ID, antes de
+// gastar una llamada a Drive. Qué archivos se entregan lo decide
+// services/archivosPermitidos.js.
 const DRIVE_ID_RE = /^[a-zA-Z0-9_-]{10,100}$/;
 
 function validarDriveId(id) {
@@ -51,12 +51,25 @@ function manejarError(error, res, next) {
     res.destroy();
     return;
   }
-  next(error);
+  next(errorDeArchivo(error));
 }
 
 function responderRangoInvalido(res, size) {
   res.status(416).setHeader("Content-Range", `bytes */${size}`);
   res.end();
+}
+
+const NOMBRE_MAX = 120;
+
+// Nombre del archivo que se baja, sin extensión. Express 5 entrega una lista si
+// el parámetro viene repetido. Una barra haría que se pierda lo que está antes.
+// Se corta por caracteres enteros, para no partir un emoji al medio.
+function nombreDescarga(name) {
+  const texto = String([name].flat()[0] ?? "")
+    .replace(/[/\\]/g, "-")
+    .replace(/\p{Cc}/gu, " ")
+    .trim();
+  return [...texto].slice(0, NOMBRE_MAX).join("").trim() || "mensaje-la-roca";
 }
 
 // --- PROXY DE AUDIO INTELIGENTE (SOPORTA SEEKING/ADELANTAR) ---
@@ -66,10 +79,9 @@ router.get("/audio/:id", async (req, res, next) => {
 
   try {
     const fileId = validarDriveId(req.params.id);
-    const drive = getDrive();
-
-    // 1. Obtener metadata (sin descargar el archivo)
-    const { data: metadata } = await drive.files.get({ fileId, fields: "size, mimeType" });
+    // 1. Obtener metadata (sin descargar el archivo). Corta acá si no es un
+    // audio de la iglesia.
+    const metadata = await obtenerAudio(fileId);
     if (res.destroyed) return;
 
     // Drive manda el tamaño como texto. Sin un tamaño válido no se pueden
@@ -87,7 +99,7 @@ router.get("/audio/:id", async (req, res, next) => {
     }
 
     // 3. Obtener el stream (completo o solo el tramo pedido)
-    const respuesta = await drive.files.get(
+    const respuesta = await getDrive().files.get(
       { fileId, alt: "media" },
       {
         responseType: "stream",
@@ -138,17 +150,17 @@ router.get("/download/:id", async (req, res, next) => {
 
   try {
     const fileId = validarDriveId(req.params.id);
-    const customName = req.query.name || "mensaje-la-roca";
-    const drive = getDrive();
+    await exigirAudio(fileId);
+    if (res.destroyed) return;
 
-    const respuesta = await drive.files.get({ fileId, alt: "media" }, { responseType: "stream" });
+    const respuesta = await getDrive().files.get({ fileId, alt: "media" }, { responseType: "stream" });
     origen = respuesta.data;
     if (res.destroyed) {
       origen.destroy();
       return;
     }
 
-    res.setHeader("Content-Disposition", `attachment; filename="${customName}.mp3"`);
+    res.attachment(`${nombreDescarga(req.query.name)}.mp3`);
     res.setHeader("Content-Type", "audio/mpeg");
 
     await enviarStream(origen, res);

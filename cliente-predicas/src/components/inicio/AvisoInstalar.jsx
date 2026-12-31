@@ -4,22 +4,20 @@ import { cerrarAviso, useInstalacion } from "../../hooks/useInstalacion";
 import { leerDispositivo } from "../../utils/dispositivo";
 import styles from "./AvisoInstalar.module.css";
 
-const DONDE = { android: "celular", iphone: "celular", ipad: "iPad", mac: "computadora", pc: "computadora" };
-
-// Un solo aviso de instalar por vez. En iPhone y iPad sin instalar no hay avisos
-// de prédicas nuevas: ahí ocupa el lugar de "Sí, avisame" y dice eso.
+// En iPhone y iPad los avisos de prédicas nuevas necesitan la app instalada: sin
+// eso, esto ocupa el lugar de "Sí, avisame". Para los demás alcanza con el botón
+// del encabezado.
 export function AvisoInstalar() {
   const { abiertaComoApp, recienInstalada, cerrado } = useInstalacion();
   const { tipo } = leerDispositivo();
 
-  if (abiertaComoApp || recienInstalada || cerrado) return null;
-
   const sinAvisos = (tipo === "iphone" || tipo === "ipad") && !("Notification" in window);
+  if (!sinAvisos || abiertaComoApp || recienInstalada || cerrado) return null;
 
   return (
     <div className={styles.aviso}>
       <Link href="/instalar" className={styles.enlace}>
-        {sinAvisos ? "Instalá la app para recibir avisos" : `Instalá la app en tu ${DONDE[tipo]}`}
+        Instalá la app para recibir avisos
       </Link>
       <button type="button" className={styles.cerrar} onClick={cerrarAviso} aria-label="Cerrar este aviso">
         <X size={24} aria-hidden="true" />

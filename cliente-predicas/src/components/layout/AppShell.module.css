@@ -5,6 +5,18 @@
   flex-direction: column;
 }
 
+/* En computadora, la barra de desplazamiento del navegador aparece cuando se
+   suma la del reproductor. Con el ancho de la ventana entera va por encima del
+   borde y no corre nada; lo que sobra lo recorta #root (base.css). Reservarle el
+   lugar con scrollbar-gutter dejaba una franja de otro color. */
+@media (min-width: 1024px) {
+  .shell {
+    width: 100vw;
+  }
+}
+
+/* Ocupa el alto libre para que el menú y la barra queden al fondo. Adentro nada
+   se estira: el pie va pegado al contenido y no se mueve cuando la barra crece. */
 .pagina {
   flex: 1;
   display: flex;
@@ -12,7 +24,6 @@
 }
 
 .main {
-  flex: 1;
   width: 100%;
 }
 
