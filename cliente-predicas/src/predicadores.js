@@ -17,7 +17,7 @@ export const PREDICADORES_OFICIALES = [
 // al de arriba; `nombre`, cómo se lo muestra.
 export const PREDICADORES_DESTACADOS = [
   { oficial: "Profeta Pablo Lay", nombre: "Profeta Pablo" },
-  { oficial: "Pastora Karina Lay", nombre: "Pastora Kari" },
+  { oficial: "Pastora Karina Lay", nombre: "Pastora Karina" },
 ];
 
 // Color de cada predicador, para reconocerlo de un vistazo. Todos llegan a
@@ -48,7 +48,7 @@ export function datosPredicador(nombreCompleto) {
   };
 }
 
-// "Pastora Kari" → "de la Pastora Kari"; "Profeta Pablo" → "del Profeta Pablo".
+// "Pastora Karina" → "de la Pastora Karina"; "Profeta Pablo" → "del Profeta Pablo".
 export function deQuien(nombre) {
   if (/^(pastora|hermana)\s/i.test(nombre)) return `de la ${nombre}`;
   if (/^(profeta|pastor|ap[oó]stol|hermano)\s/i.test(nombre)) return `del ${nombre}`;
