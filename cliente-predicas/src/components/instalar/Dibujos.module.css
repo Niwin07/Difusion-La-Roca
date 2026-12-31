@@ -1,0 +1,91 @@
+.botones,
+.grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.redondo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text-strong);
+}
+.flecha {
+  color: var(--text-muted);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.trazo {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trazo[data-puntos] {
+  stroke-width: 4;
+}
+
+.renglon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 340px;
+  min-height: 52px;
+  padding: 8px 16px;
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--text-strong);
+  font-size: var(--letra-base);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.interruptor {
+  flex: none;
+  position: relative;
+  width: 50px;
+  height: 30px;
+  border-radius: 15px;
+  background: var(--accent);
+}
+.interruptor::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-contrast);
+}
+
+/* Igual al ícono que queda en la pantalla. */
+.app {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 15px;
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.app svg {
+  width: 48px;
+  height: 48px;
+}

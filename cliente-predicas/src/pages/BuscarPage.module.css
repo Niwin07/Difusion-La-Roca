@@ -73,6 +73,16 @@
   margin-top: 20px;
 }
 
+/* Letra muy agrandada: sin la lupa, para que la ayuda del campo entre entera. */
+@media (max-width: 19rem) {
+  .buscador svg {
+    display: none;
+  }
+  .buscador input {
+    padding: 8px 12px;
+  }
+}
+
 @media (min-width: 1024px) {
   .titulo {
     font-size: 1.625rem;

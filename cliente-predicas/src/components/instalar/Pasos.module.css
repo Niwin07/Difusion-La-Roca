@@ -1,0 +1,60 @@
+.lista + .lista {
+  margin-top: 28px;
+}
+.titulo {
+  margin-bottom: 14px;
+  font-size: var(--letra-media);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.pasos {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  counter-reset: paso;
+}
+.paso {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 40px;
+  padding-left: 54px;
+  font-size: var(--letra-media);
+  line-height: 1.35;
+  counter-increment: paso;
+  overflow-wrap: break-word;
+}
+.paso::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  /* En px: tiene que entrar en el círculo. */
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+}
+.ayuda {
+  color: var(--text-muted);
+  font-size: var(--letra-base);
+}
+
+/* Letra muy agrandada: el número va arriba y el texto usa todo el ancho. */
+@media (max-width: 19rem) {
+  .paso {
+    padding: 48px 0 0;
+  }
+  .paso::before {
+    top: 0;
+  }
+}

@@ -1,11 +1,11 @@
 // public/sw.js
-const CACHE_NAME = 'la-roca-v2';
+const CACHE_NAME = 'la-roca-v3';
 const urlsToCache = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/logo192.png',
-  '/logo512.png'
+  '/icono-aguila-192.png',
+  '/insignia-avisos-96.png'
 ];
 
 // Lo único de /api/ que se maneja acá. El resto (audio, descargas, admin,
@@ -118,8 +118,8 @@ self.addEventListener('push', function(event) {
     
     const options = {
       body: data.body,
-      icon: data.icon || '/logo192.png',
-      badge: data.badge || '/logo192.png',
+      icon: data.icon || '/icono-aguila-192.png',
+      badge: data.badge || '/insignia-avisos-96.png',
       vibrate: [100, 50, 100], // Hace que el celu vibre
       data: {
         url: data.url || '/'

@@ -4,6 +4,7 @@ import { useCompartida } from "../hooks/useCompartida";
 import { Destacada, DestacadaCargando } from "../components/inicio/Destacada";
 import { Predicadores } from "../components/inicio/Predicadores";
 import { Anteriores } from "../components/inicio/Anteriores";
+import { AvisoInstalar } from "../components/inicio/AvisoInstalar";
 import { AvisoNotificaciones } from "../components/inicio/AvisoNotificaciones";
 import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorState } from "../components/ui/ErrorState";
@@ -63,6 +64,7 @@ export default function HomePage() {
             Ver todas
           </Link>
           <AvisoNotificaciones />
+          <AvisoInstalar />
         </div>
       </div>
     </div>

@@ -1,35 +1,44 @@
 {
+  "id": "/",
   "short_name": "La Roca",
   "name": "Ministerio Profético La Roca",
   "icons": [
     {
-      "src": "logo192.png",
+      "src": "/icono-aguila-192.png",
       "type": "image/png",
       "sizes": "192x192"
     },
     {
-      "src": "logo512.png",
+      "src": "/icono-aguila-512.png",
       "type": "image/png",
       "sizes": "512x512"
+    },
+    {
+      "src": "/icono-aguila-maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
     }
   ],
-  "start_url": ".",
+  "start_url": "/",
   "display": "standalone",
   "theme_color": "#f1f2ee",
   "background_color": "#f1f2ee",
   "orientation": "portrait",
   "screenshots": [
     {
-      "src": "mobile.png",
+      "src": "/captura-celular.png",
       "sizes": "1080x1920",
       "type": "image/png",
-      "form_factor": "narrow"
+      "form_factor": "narrow",
+      "label": "Inicio, con la última prédica"
     },
     {
-      "src": "desktop.png",
+      "src": "/captura-escritorio.png",
       "sizes": "1920x1080",
       "type": "image/png",
-      "form_factor": "wide"
+      "form_factor": "wide",
+      "label": "Inicio en la computadora"
     }
   ]
 }

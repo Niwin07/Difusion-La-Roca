@@ -10,6 +10,10 @@ const NOTIFY_BODY_MAX = 150;
 // Que un servicio de push que no responde no deje esperando a la sync.
 const PUSH_TIMEOUT_MS = 10 * 1000;
 
+// Archivos de cliente-predicas/public. En Android el badge se ve en la barra de
+// arriba: tiene que ser una silueta blanca sobre fondo transparente.
+const IMAGENES = { icon: "/icono-aguila-192.png", badge: "/insignia-avisos-96.png" };
+
 const FRASES_RECORDATORIO = [
   "Hay mensajes esperándote en la app",
   "Cuando tengas un momento, hay Palabra para vos",
@@ -92,8 +96,7 @@ async function notificarNuevaPredica(cantidadNuevas) {
       cantidadNuevas === 1
         ? "Ya está disponible una nueva prédica. Escuchala ahora."
         : `Ya están disponibles ${cantidadNuevas} nuevos mensajes.`,
-    icon: "/logo192.png",
-    badge: "/logo192.png",
+    ...IMAGENES,
     url: "/",
   };
 
@@ -109,8 +112,7 @@ async function notificarRecordatorio() {
   const payload = {
     title: "Ministerio Profético La Roca",
     body: FRASES_RECORDATORIO[Math.floor(Math.random() * FRASES_RECORDATORIO.length)],
-    icon: "/logo192.png",
-    badge: "/logo192.png",
+    ...IMAGENES,
     url: "/",
   };
 
@@ -139,8 +141,7 @@ async function enviarNotificacionPersonalizada({ title, body, url }) {
   const payload = {
     title: tituloFinal,
     body: cuerpoFinal,
-    icon: "/logo192.png",
-    badge: "/logo192.png",
+    ...IMAGENES,
     url: urlFinal,
   };
 
