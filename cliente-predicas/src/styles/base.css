@@ -27,6 +27,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Ver .shell en AppShell.module.css. */
+#root {
+  overflow-x: clip;
+}
+
 img,
 svg {
   display: block;
