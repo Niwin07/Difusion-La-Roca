@@ -1,16 +1,20 @@
 import { useEffect, useRef } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { BottomNav } from "./BottomNav";
 import { Header } from "./Header";
 import { ToastViewport } from "../ui/ToastViewport";
 import { AudioPlayerHost } from "../player/AudioPlayerHost";
 import { useAudioPlayer } from "../../context/AudioPlayerContext";
+import { useToast } from "../../context/ToastContext";
+import { useInstalacion } from "../../hooks/useInstalacion";
 import { useVolverArriba } from "../../hooks/useVolverArriba";
 import styles from "./AppShell.module.css";
 
 export function AppShell({ children }) {
   const { pantallaAbierta } = useAudioPlayer();
   const [location] = useLocation();
+  const { abiertaComoApp, recienInstalada } = useInstalacion();
+  const showToast = useToast();
   useVolverArriba();
   const abajoRef = useRef(null);
 
@@ -30,6 +34,13 @@ export function AppShell({ children }) {
     };
   }, []);
 
+  // En /instalar ya lo dice la página.
+  useEffect(() => {
+    if (recienInstalada && window.location.pathname !== "/instalar") {
+      showToast("¡Listo! Buscá La Roca entre tus aplicaciones.", "success", 7000);
+    }
+  }, [recienInstalada, showToast]);
+
   return (
     <div className={styles.shell} data-publico>
       <div className={styles.pagina} inert={pantallaAbierta}>
@@ -39,7 +50,14 @@ export function AppShell({ children }) {
             {children}
           </div>
         </main>
-        <footer className={styles.footer}>© {new Date().getFullYear()} Ministerio Profético La Roca</footer>
+        <footer className={styles.footer}>
+          {!abiertaComoApp && !recienInstalada && location !== "/instalar" && (
+            <Link href="/instalar" className={styles.instalar}>
+              Instalar la app
+            </Link>
+          )}
+          <p>© {new Date().getFullYear()} Ministerio Profético La Roca</p>
+        </footer>
       </div>
       <div className={styles.abajo} ref={abajoRef}>
         <AudioPlayerHost />

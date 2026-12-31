@@ -2,7 +2,17 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <script>
+      // Lo más temprano posible: el navegador puede ofrecer la instalación antes
+      // de que cargue la app. La usa src/hooks/useInstalacion.js.
+      window.addEventListener("beforeinstallprompt", (evento) => {
+        evento.preventDefault();
+        window.__ofertaInstalar = evento;
+        window.dispatchEvent(new Event("oferta-instalar"));
+      });
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/icono-aguila.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Ministerio La Roca — Canal de Difusión</title>
     <meta name="description" content="Escuchá las prédicas y talleres del Ministerio Profético La Roca. Buscá por predicador, año o fecha y recibí notificaciones de nuevos mensajes." />
@@ -12,7 +22,7 @@
     <meta name="theme-color" content="#f1f2ee" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#101816" media="(prefers-color-scheme: dark)" />
     <link rel="manifest" href="/manifest.json" />
-    <link rel="apple-touch-icon" href="/logo192.png" />
+    <link rel="apple-touch-icon" href="/icono-aguila-iphone-180.png" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
   </head>
   <body>

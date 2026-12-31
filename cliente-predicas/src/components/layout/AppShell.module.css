@@ -32,6 +32,13 @@
   color: var(--text-muted);
 }
 
+.instalar {
+  display: inline-block;
+  padding: 12px 16px;
+  font-size: var(--letra-base);
+  font-weight: 700;
+}
+
 /* La barra del reproductor y el menú ocupan su lugar al final de la página y
    se pegan abajo al desplazar: así nunca tapan contenido, tengan el alto que
    tengan. Sin transform ni filtros acá. */
