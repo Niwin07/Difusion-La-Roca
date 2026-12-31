@@ -30,6 +30,30 @@
   }
 }
 
+.instalar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-left: auto;
+  padding: 4px 16px 4px 14px;
+  border: 2px solid var(--border-strong);
+  border-radius: 24px;
+  color: var(--text-strong);
+  font-size: var(--letra-base);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.instalar svg {
+  color: var(--accent);
+}
+.instalar:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* En celular el menú está abajo (BottomNav) y se busca desde su sección. */
 .nav,
 .buscador {
@@ -69,6 +93,14 @@
     width: 30px;
     height: 30px;
   }
+  /* Sin el ícono, para que el logo quede en un renglón. */
+  .instalar {
+    padding: 4px 10px;
+    font-size: var(--letra-min);
+  }
+  .instalar svg {
+    display: none;
+  }
 }
 
 @media (max-width: 1023.98px) {
@@ -101,6 +133,9 @@
   }
   .navBtn {
     padding: 0 clamp(12px, 1.4vw, 20px);
+  }
+  .instalar {
+    margin-left: 0;
   }
   .buscador {
     position: relative;
