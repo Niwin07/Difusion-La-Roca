@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { PREDICADORES_OFICIALES, datosPredicador } from "../../predicadores";
+import { PREDICADORES_DESTACADOS } from "../../predicadores";
 import { ArcoPredicador } from "../predicas/ArcoPredicador";
 import styles from "./Predicadores.module.css";
 
@@ -10,11 +10,11 @@ export function Predicadores() {
         ¿A quién querés escuchar?
       </h2>
       <ul className={styles.lista}>
-        {PREDICADORES_OFICIALES.map((predicador) => (
-          <li key={predicador}>
-            <Link href={`/buscar?predicador=${encodeURIComponent(predicador)}`} className={styles.predicador}>
-              <ArcoPredicador predicador={predicador} tamano="grande" />
-              {datosPredicador(predicador).nombre}
+        {PREDICADORES_DESTACADOS.map(({ oficial, nombre }) => (
+          <li key={oficial}>
+            <Link href={`/buscar?predicador=${encodeURIComponent(oficial)}`} className={styles.predicador}>
+              <ArcoPredicador predicador={oficial} />
+              {nombre}
             </Link>
           </li>
         ))}

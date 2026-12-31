@@ -1,6 +1,6 @@
 import { DIAS, MESES } from "./formatFecha";
 import { normalizar } from "./normalizar";
-import { PREDICADORES_OFICIALES } from "../predicadores";
+import { PREDICADORES_DESTACADOS } from "../predicadores";
 
 export const TODOS = "Todos";
 export const OTROS = "Otros";
@@ -48,9 +48,11 @@ function condicion(termino) {
   return (p) => partes.every((parte) => p.palabras.some((palabra) => palabra.startsWith(parte)));
 }
 
+export const buscarDestacado = (oficial) => PREDICADORES_DESTACADOS.find((d) => d.oficial === oficial);
+
 function esDe(predica, predicador) {
   if (predicador === TODOS) return true;
-  if (predicador === OTROS) return !PREDICADORES_OFICIALES.includes(predica.predicador);
+  if (predicador === OTROS) return !buscarDestacado(predica.predicador);
   return predica.predicador === predicador;
 }
 

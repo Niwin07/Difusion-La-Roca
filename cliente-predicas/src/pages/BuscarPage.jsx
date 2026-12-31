@@ -1,8 +1,8 @@
 import { Search } from "lucide-react";
 import { useListaPredicas } from "../context/PredicasContext";
 import { useFiltrosBuscar } from "../hooks/useFiltrosBuscar";
-import { PREDICADORES_OFICIALES, datosPredicador } from "../predicadores";
-import { OTROS, TODOS, filtrarPredicas } from "../utils/buscar";
+import { PREDICADORES_DESTACADOS, deQuien } from "../predicadores";
+import { OTROS, TODOS, buscarDestacado, filtrarPredicas } from "../utils/buscar";
 import { FilaPredica, FilasCargando } from "../components/predicas/FilaPredica";
 import { ListaFilas } from "../components/predicas/ListaFilas";
 import { ErrorState } from "../components/ui/ErrorState";
@@ -10,12 +10,16 @@ import grande from "../components/ui/BotonGrande.module.css";
 import seccion from "../components/ui/TituloSeccion.module.css";
 import styles from "./BuscarPage.module.css";
 
-const nombreCorto = (predicador) =>
-  predicador === TODOS || predicador === OTROS ? predicador : datosPredicador(predicador).nombre;
+const BOTONES = [
+  { valor: TODOS, texto: TODOS },
+  ...PREDICADORES_DESTACADOS.map(({ oficial, nombre }) => ({ valor: oficial, texto: nombre })),
+  { valor: OTROS, texto: OTROS },
+];
 
 function tituloLista(predicador) {
   if (predicador === TODOS) return "Las más nuevas";
-  return predicador === OTROS ? "Prédicas de otros" : `Prédicas de ${nombreCorto(predicador)}`;
+  if (predicador === OTROS) return "Otras prédicas";
+  return `Prédicas ${deQuien(buscarDestacado(predicador).nombre)}`;
 }
 
 export default function BuscarPage() {
@@ -53,15 +57,15 @@ export default function BuscarPage() {
       </form>
 
       <div role="group" aria-label="Elegir predicador" className={styles.predicadores}>
-        {[TODOS, ...PREDICADORES_OFICIALES, OTROS].map((nombre) => (
+        {BOTONES.map(({ valor, texto: etiqueta }) => (
           <button
-            key={nombre}
+            key={valor}
             type="button"
             className={styles.predicador}
-            aria-pressed={nombre === predicador}
-            onClick={() => setPredicador(nombre)}
+            aria-pressed={valor === predicador}
+            onClick={() => setPredicador(valor)}
           >
-            {nombreCorto(nombre)}
+            {etiqueta}
           </button>
         ))}
       </div>
